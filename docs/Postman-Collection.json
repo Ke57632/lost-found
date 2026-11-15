@@ -1,0 +1,106 @@
+{
+  "info": {
+    "name": "校园失物招领系统",
+    "description": "后端接口测试集合，导入 Postman 即可使用。变量 baseUrl 默认 http://localhost:8080",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "01 失物列表",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/item/lost?page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "item", "lost"], "query": [ { "key": "page", "value": "0" }, { "key": "size", "value": "10" } ] }
+      }
+    },
+    {
+      "name": "02 失物列表-按类别",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/item/lost?category=证件", "host": ["{{baseUrl}}"], "path": ["api", "item", "lost"], "query": [ { "key": "category", "value": "证件" } ] }
+      }
+    },
+    {
+      "name": "03 发布失物",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json; charset=utf-8" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"userId\": 1,\n  \"title\": \"黑色雨伞\",\n  \"category\": \"其他\",\n  \"description\": \"纯黑色长柄伞，伞柄有一道裂痕\",\n  \"location\": \"图书馆三楼\",\n  \"time\": \"2026-11-15 14:30:00\",\n  \"contact\": \"张同学 137****3333\",\n  \"type\": \"lost\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/item/lost", "host": ["{{baseUrl}}"], "path": ["api", "item", "lost"] }
+      }
+    },
+    {
+      "name": "04 失物详情",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/item/lost/1", "host": ["{{baseUrl}}"], "path": ["api", "item", "lost", "1"] }
+      }
+    },
+    {
+      "name": "05 更新失物状态",
+      "request": {
+        "method": "PUT",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": 2\n}" },
+        "url": { "raw": "{{baseUrl}}/api/item/lost/1/status", "host": ["{{baseUrl}}"], "path": ["api", "item", "lost", "1", "status"] }
+      }
+    },
+    {
+      "name": "06 拾物列表",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/item/found?page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "item", "found"], "query": [ { "key": "page", "value": "0" }, { "key": "size", "value": "10" } ] }
+      }
+    },
+    {
+      "name": "07 发布拾物",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json; charset=utf-8" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"userId\": 1,\n  \"title\": \"黑色雨伞\",\n  \"category\": \"其他\",\n  \"description\": \"在图书馆三楼捡到一把黑色雨伞，伞柄有裂痕\",\n  \"location\": \"图书馆三楼\",\n  \"time\": \"2026-11-15 16:00:00\",\n  \"contact\": \"张同学 137****3333\",\n  \"type\": \"found\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/item/found", "host": ["{{baseUrl}}"], "path": ["api", "item", "found"] }
+      }
+    },
+    {
+      "name": "08 我的发布",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/item/my/lost?userId=1", "host": ["{{baseUrl}}"], "path": ["api", "item", "my", "lost"], "query": [ { "key": "userId", "value": "1" } ] }
+      }
+    },
+    {
+      "name": "09 登录（演示账号）",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"openid\": \"demo_001\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/user/login", "host": ["{{baseUrl}}"], "path": ["api", "user", "login"] }
+      }
+    },
+    {
+      "name": "10 上传图片",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": { "mode": "formdata", "formdata": [ { "key": "file", "type": "file", "src": [] } ] },
+        "url": { "raw": "{{baseUrl}}/api/file/upload", "host": ["{{baseUrl}}"], "path": ["api", "file", "upload"] }
+      }
+    },
+    {
+      "name": "11 参数校验（应返回 400）",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json; charset=utf-8" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"userId\": 1,\n  \"title\": \"\",\n  \"category\": \"其他\",\n  \"location\": \"图书馆\",\n  \"type\": \"lost\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/item/lost", "host": ["{{baseUrl}}"], "path": ["api", "item", "lost"] }
+      }
+    }
+  ]
+}
