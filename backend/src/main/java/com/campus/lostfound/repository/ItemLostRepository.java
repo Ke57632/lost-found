@@ -21,6 +21,22 @@ public interface ItemLostRepository extends JpaRepository<ItemLost, Long> {
 
     long countByStatus(Integer status);
 
+    long countByCreateTimeAfter(java.time.LocalDateTime time);
+
+    /** 后台管理：状态 / 类别 / 关键词 组合筛选 */
+    @Query("""
+            SELECT i FROM ItemLost i
+            WHERE (:status IS NULL OR i.status = :status)
+              AND (:category IS NULL OR i.category = :category)
+              AND (:keyword IS NULL
+                   OR i.title LIKE CONCAT('%', :keyword, '%')
+                   OR i.description LIKE CONCAT('%', :keyword, '%'))
+            """)
+    Page<ItemLost> search(@Param("status") Integer status,
+                          @Param("category") String category,
+                          @Param("keyword") String keyword,
+                          Pageable pageable);
+
     /** 大屏：近 N 天每天的失物数量（MySQL 5.7 兼容） */
     @Query(value = """
             SELECT DATE(create_time) AS d, COUNT(*) AS c
