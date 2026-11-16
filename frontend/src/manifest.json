@@ -1,0 +1,45 @@
+{
+  "name": "校园失物招领智能匹配系统",
+  "appid": "",
+  "description": "校园失物招领智能匹配系统 - 数据大屏与后台管理",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "vueVersion": "3",
+  "app-plus": {
+    "usingComponents": true,
+    "nvueStyleCompiler": "uni-app",
+    "compilerVersion": 3,
+    "splashscreen": {
+      "alwaysShowBeforeRender": true,
+      "waiting": true,
+      "autoclose": true,
+      "delay": 0
+    },
+    "modules": {},
+    "distribute": {
+      "android": {
+        "permissions": []
+      },
+      "ios": {},
+      "sdkConfigs": {}
+    }
+  },
+  "quickapp": {},
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false
+    },
+    "usingComponents": true
+  },
+  "h5": {
+    "title": "校园失物招领智能匹配系统",
+    "router": {
+      "mode": "hash"
+    },
+    "devServer": {
+      "port": 5175
+    }
+  }
+}

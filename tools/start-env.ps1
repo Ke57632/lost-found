@@ -25,5 +25,9 @@ else { Write-Host "  后端未启动（IDEA 运行 LostAndFoundApplication 或�
 
 Write-Host ""
 Write-Host "环境就绪后："
-Write-Host "  后端  http://localhost:8080/swagger-ui.html"
-Write-Host "  大屏  cd screen; npm run dev   ->  http://localhost:5173"
+Write-Host "  后端      http://localhost:8080/swagger-ui.html"
+Write-Host "  前端工程  LostAndFound-System\frontend（uni-app CLI 工程）"
+Write-Host "  启动前端  cd frontend; npm install; npm run dev:h5  ->  http://127.0.0.1:5175"
+Write-Host "  或在 HBuilderX 中打开 frontend 目录，运行 -> 运行到浏览器"
+Write-Host "  大屏页面  http://127.0.0.1:5175/#/pages/dashboard/dashboard"
+Write-Host "  后台登录  http://127.0.0.1:5175/#/pages/login/login   （admin / 123456）"
