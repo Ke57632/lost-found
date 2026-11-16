@@ -44,12 +44,13 @@ public interface MatchRecordRepository extends JpaRepository<MatchRecord, Long> 
     @Modifying
     @Transactional
     @Query(value = """
-            INSERT IGNORE INTO match_record (lost_id, found_id, ai_score, ai_reason, match_type)
-            VALUES (:lostId, :foundId, :score, :reason, :matchType)
+            INSERT IGNORE INTO match_record (lost_id, found_id, ai_score, ai_reason, match_type, cost_ms)
+            VALUES (:lostId, :foundId, :score, :reason, :matchType, :costMs)
             """, nativeQuery = true)
     int insertIgnore(@Param("lostId") Long lostId,
                      @Param("foundId") Long foundId,
                      @Param("score") double score,
                      @Param("reason") String reason,
-                     @Param("matchType") int matchType);
+                     @Param("matchType") int matchType,
+                     @Param("costMs") int costMs);
 }

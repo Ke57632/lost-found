@@ -142,7 +142,21 @@ public class AdminServiceImpl implements AdminService {
                 .orElseThrow(() -> new BusinessException(404, "匹配记录不存在"));
         record.setStatus(status);
         matchRepo.save(record);
+
+        // 确认匹配时，把对应的失物 / 拾物状态同步为「已匹配」
+        if (status == 1) {
+            lostRepo.findById(record.getLostId()).ifPresent(item -> {
+                item.setStatus(1);
+                lostRepo.save(item);
+            });
+            foundRepo.findById(record.getFoundId()).ifPresent(item -> {
+                item.setStatus(1);
+                foundRepo.save(item);
+            });
+        }
+
         dashboardService.evictCache();
+        log.info("更新匹配记录状态 id={}, status={}", id, status);
     }
 
     @Override

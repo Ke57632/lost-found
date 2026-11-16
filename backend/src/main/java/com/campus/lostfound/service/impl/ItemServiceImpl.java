@@ -4,11 +4,13 @@ import com.campus.lostfound.common.BusinessException;
 import com.campus.lostfound.dto.ItemPublishDTO;
 import com.campus.lostfound.entity.ItemFound;
 import com.campus.lostfound.entity.ItemLost;
+import com.campus.lostfound.event.ItemPublishedEvent;
 import com.campus.lostfound.repository.ItemFoundRepository;
 import com.campus.lostfound.repository.ItemLostRepository;
 import com.campus.lostfound.service.ItemService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +28,7 @@ public class ItemServiceImpl implements ItemService {
 
     private final ItemLostRepository lostRepo;
     private final ItemFoundRepository foundRepo;
+    private final ApplicationEventPublisher eventPublisher;
 
     // ==================== 发布 ====================
 
@@ -46,8 +49,8 @@ public class ItemServiceImpl implements ItemService {
         lostRepo.save(e);
         log.info("发布失物成功 id={}, title={}", e.getId(), e.getTitle());
 
-        // TODO 阶段四：这里异步触发 AI 匹配
-        // asyncMatchService.matchForLost(e.getId());
+        // 事务提交后异步触发 AI 匹配（见 ItemPublishedListener）
+        eventPublisher.publishEvent(ItemPublishedEvent.lost(e.getId()));
 
         return e.getId();
     }
@@ -69,8 +72,8 @@ public class ItemServiceImpl implements ItemService {
         foundRepo.save(e);
         log.info("发布拾物成功 id={}, title={}", e.getId(), e.getTitle());
 
-        // TODO 阶段四：这里异步触发 AI 匹配
-        // asyncMatchService.matchForFound(e.getId());
+        // 事务提交后异步触发 AI 匹配（见 ItemPublishedListener）
+        eventPublisher.publishEvent(ItemPublishedEvent.found(e.getId()));
 
         return e.getId();
     }

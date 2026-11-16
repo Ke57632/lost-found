@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface ItemLostRepository extends JpaRepository<ItemLost, Long> {
@@ -61,4 +62,21 @@ public interface ItemLostRepository extends JpaRepository<ItemLost, Long> {
             LIMIT :limit
             """, nativeQuery = true)
     List<Object[]> countByLocation(@Param("limit") int limit);
+
+    /**
+     * AI 匹配候选集：同类（含“其他”）+ 时间窗 + 待寻找，按时间距离由近到远，最多 N 条
+     */
+    @Query(value = """
+            SELECT * FROM item_lost
+            WHERE status = 0
+              AND (category = :category OR category = '其他')
+              AND lost_time BETWEEN :from AND :to
+            ORDER BY ABS(TIMESTAMPDIFF(HOUR, lost_time, :baseTime)) ASC
+            LIMIT :limit
+            """, nativeQuery = true)
+    List<ItemLost> findCandidates(@Param("category") String category,
+                                  @Param("from") LocalDateTime from,
+                                  @Param("to") LocalDateTime to,
+                                  @Param("baseTime") LocalDateTime baseTime,
+                                  @Param("limit") int limit);
 }
