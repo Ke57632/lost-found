@@ -22,6 +22,7 @@
       </view>
 
       <view class="aside-foot">
+        <text class="back-home" @click="goBack">← 返回首页</text>
         <text class="screen-link" @click="openScreen">打开数据大屏 ↗</text>
       </view>
     </view>
@@ -97,6 +98,11 @@ export default {
     }
   },
   methods: {
+    goBack() {
+      const pages = getCurrentPages()
+      if (pages.length > 1) uni.navigateBack()
+      else uni.reLaunch({ url: '/pages/home/home' })
+    },
     openScreen() {
       // #ifdef H5
       window.open(window.location.origin + window.location.pathname + '#/pages/dashboard/dashboard')
@@ -202,6 +208,15 @@ export default {
   padding: 14px 18px 20px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
+
+.back-home {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: #9fb3cc;
+  cursor: pointer;
+}
+.back-home:hover { color: #ffffff; }
 
 .screen-link {
   font-size: 12px;

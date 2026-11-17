@@ -14,6 +14,7 @@
         </view>
 
         <view class="header-right">
+          <view class="back-btn" @click="goBack">← 返回</view>
           <view class="today">
             <text class="today-label">今日新增</text>
             <text class="today-value">+{{ overview.todayNew }}</text>
@@ -385,6 +386,11 @@ export default {
     clearInterval(this.rotateTimer)
   },
   methods: {
+    goBack() {
+      const pages = getCurrentPages()
+      if (pages.length > 1) uni.navigateBack()
+      else uni.reLaunch({ url: '/pages/home/home' })
+    },
     updateScale() {
       // #ifdef H5
       this.scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080)
@@ -494,6 +500,20 @@ export default {
 /* ===== 顶部 ===== */
 .header-left { display: flex; align-items: center; }
 .header-right { display: flex; align-items: center; }
+
+.back-btn {
+  display: flex; align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  margin-right: 20px;
+  font-size: 15px;
+  color: #4b5563;
+  background: #f5f7fb;
+  border: 1px solid #e6eaf3;
+  border-radius: 20px;
+  cursor: pointer;
+}
+.back-btn:hover { color: #2f6fed; border-color: #b9cdf5; }
 
 .header {
   position: relative;

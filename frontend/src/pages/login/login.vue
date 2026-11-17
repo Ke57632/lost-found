@@ -1,5 +1,6 @@
 <template>
   <view class="login-page">
+    <view class="back-float" @click="goBack">← 返回</view>
     <view class="login-card">
       <view class="login-left">
         <view class="left-title">校园失物招领
@@ -126,6 +127,11 @@ export default {
     }
   },
   methods: {
+    goBack() {
+      const pages = getCurrentPages()
+      if (pages.length > 1) uni.navigateBack()
+      else uni.reLaunch({ url: '/pages/home/home' })
+    },
     switchMode(mode) {
       this.mode = mode
       if (mode === 'login') {
@@ -371,4 +377,22 @@ export default {
 .student-entry:hover {
   text-decoration: underline;
 }
+
+.back-float {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  z-index: 10;
+  display: flex; align-items: center;
+  height: 34px;
+  padding: 0 16px;
+  font-size: 13px;
+  color: #4b5563;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #e6eaf3;
+  border-radius: 17px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.back-float:hover { color: #2f6fed; border-color: #b9cdf5; }
 </style>

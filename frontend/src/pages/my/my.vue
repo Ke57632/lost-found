@@ -1,10 +1,13 @@
 <template>
   <view class="page">
     <view class="topbar">
-      <view class="brand" @click="goPublish">
-        <text class="brand-icon">🔍</text>
-        <text class="brand-name">校园失物招领</text>
-        <text class="brand-tag">个人中心</text>
+      <view class="topbar-left">
+        <view class="back-btn" @click="goBack">← 返回</view>
+        <view class="brand" @click="goPublish">
+          <text class="brand-icon">🔍</text>
+          <text class="brand-name">校园失物招领</text>
+          <text class="brand-tag">个人中心</text>
+        </view>
       </view>
       <view class="nav">
         <text class="nav-link" @click="goHome">首页</text>
@@ -314,6 +317,11 @@ export default {
     goHome() {
       uni.reLaunch({ url: '/pages/home/home' })
     },
+    goBack() {
+      const pages = getCurrentPages()
+      if (pages.length > 1) uni.navigateBack()
+      else uni.reLaunch({ url: '/pages/home/home' })
+    },
     goPublish() {
       uni.navigateTo({ url: '/pages/publish/publish' })
     },
@@ -354,6 +362,21 @@ export default {
   background: #ffffff;
   border-bottom: 1px solid #eaeef6;
 }
+.topbar-left { display: flex; align-items: center; min-width: 0; }
+.back-btn {
+  display: flex; align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  margin-right: 14px;
+  font-size: 13px;
+  color: #4b5563;
+  background: #f5f7fb;
+  border: 1px solid #e6eaf3;
+  border-radius: 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.back-btn:hover { color: #2f6fed; border-color: #b9cdf5; }
 .brand { display: flex; align-items: center; cursor: pointer; }
 .brand-icon { margin-right: 8px; font-size: 20px; }
 .brand-name { font-size: 19px; font-weight: 700; color: #1f2430; letter-spacing: 1px; }
@@ -535,6 +558,7 @@ export default {
 @media (max-width: 760px) {
   .topbar { padding: 0 16px; }
   .brand-name { font-size: 16px; }
+  .back-btn { padding: 0 10px; margin-right: 10px; }
   .nav-link { margin-left: 12px; }
   .wrap { padding: 16px 12px 0; }
   .profile { padding: 18px; }
