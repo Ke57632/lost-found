@@ -10,25 +10,28 @@
         <text class="nav-link" @click="goHome">首页</text>
         <text class="nav-link" @click="goMy">我的</text>
         <text class="nav-link" @click="goDashboard">数据大屏</text>
-        <text class="nav-link" @click="goLogin">后台管理</text>
+        <text v-if="isAdmin" class="nav-link" @click="goAdmin">后台管理</text>
       </view>
     </view>
 
     <view class="wrap">
-      <!-- 身份选择 -->
+      <!-- 当前账号 -->
       <view class="card identity">
-        <view class="card-title">当前身份</view>
-        <view class="chips">
-          <view
-            v-for="u in users"
-            :key="u.id"
-            :class="['chip', userId === u.id ? 'on' : '']"
-            @click="pickUser(u.id)"
-          >
-            {{ u.nickname }}
+        <view class="card-title">当前账号</view>
+        <view v-if="currentUser" class="account">
+          <view class="avatar">{{ (currentUser.nickname || currentUser.username || '?').slice(0, 1) }}</view>
+          <view class="account-main">
+            <view class="account-name">{{ currentUser.nickname || currentUser.username }}</view>
+            <view class="account-meta">
+              @{{ currentUser.username }} · {{ isAdmin ? '管理员' : '学生用户' }}
+            </view>
           </view>
+          <text class="account-link" @click="goMy">个人中心 →</text>
         </view>
-        <view class="tip">演示环境无需密码，选择身份即可发布（对应 sys_user 表中的学生账号）</view>
+        <view v-else class="account-empty">
+          未登录，请先 <text class="account-link" @click="goLogin">登录</text> 后再发布
+        </view>
+        <view class="tip">发布与认领都会记录在当前登录账号下，无需再手动选择身份</view>
       </view>
 
       <!-- 类型切换 -->
@@ -238,12 +241,8 @@ export default {
   data() {
     const t = nowParts()
     return {
-      users: [
-        { id: 1, nickname: '张同学' },
-        { id: 2, nickname: '李同学' },
-        { id: 3, nickname: '王同学' }
-      ],
-      userId: 1,
+      currentUser: null,
+      userId: null,
       type: 'lost',
       categories: CATEGORIES,
       date: t.date,
@@ -269,43 +268,34 @@ export default {
   computed: {
     loggedIn() {
       return !!auth.token
+    },
+    isAdmin() {
+      return !!this.currentUser && this.currentUser.role === 1
     }
   },
   onLoad(options) {
     if (options && (options.type === 'lost' || options.type === 'found')) {
       this.type = options.type
     }
-    const user = auth.user
-    if (user && user.role === 0) {
-      this.userId = user.id
-      const idx = this.users.findIndex((u) => u.id === user.id)
-      if (idx === -1) {
-        this.users = [{ id: user.id, nickname: user.nickname }, ...this.users]
-      }
-    } else {
-      const saved = Number(uni.getStorageSync('lf_student_id'))
-      if (saved) this.userId = saved
+    const user = auth.token ? auth.user : null
+    if (!user) {
+      uni.showToast({ title: '请先登录后再发布', icon: 'none' })
+      const target = '/pages/publish/publish?type=' + this.type
+      setTimeout(
+        () => uni.redirectTo({ url: '/pages/login/login?redirect=' + encodeURIComponent(target) }),
+        500
+      )
+      return
     }
-    this.loadUsers()
+    this.currentUser = user
+    this.userId = user.id
     this.loadMine()
   },
+  onShow() {
+    this.currentUser = auth.token ? auth.user : null
+    if (this.currentUser) this.userId = this.currentUser.id
+  },
   methods: {
-    async loadUsers() {
-      try {
-        const data = await api.userList({ page: 0, size: 50 })
-        const students = (data.content || []).filter((u) => u.role === 0)
-        if (students.length) {
-          this.users = students.sort((a, b) => a.id - b.id).slice(0, 6)
-        }
-      } catch (e) {
-        /* 已统一提示，保留默认身份列表 */
-      }
-    },
-    pickUser(id) {
-      this.userId = id
-      uni.setStorageSync('lf_student_id', String(id))
-      this.loadMine()
-    },
     switchType(type) {
       if (this.type === type) return
       this.type = type
@@ -364,6 +354,15 @@ export default {
     },
     async submit() {
       if (this.loading) return
+      if (!this.currentUser || !this.userId) {
+        uni.showToast({ title: '请先登录后再发布', icon: 'none' })
+        const target = '/pages/publish/publish?type=' + this.type
+        setTimeout(
+          () => uni.redirectTo({ url: '/pages/login/login?redirect=' + encodeURIComponent(target) }),
+          500
+        )
+        return
+      }
       const err = this.validate()
       if (err) {
         uni.showToast({ title: err, icon: 'none' })
@@ -502,6 +501,9 @@ export default {
     },
     goLogin() {
       uni.navigateTo({ url: '/pages/login/login' })
+    },
+    goAdmin() {
+      uni.navigateTo({ url: '/pages/admin/admin' })
     }
   }
 }
@@ -586,6 +588,23 @@ export default {
   border-color: #2f6fed;
 }
 .tip { margin-top: 6px; font-size: 12px; color: #a2aabc; }
+
+/* 当前账号 */
+.account { display: flex; align-items: center; margin-top: 14px; }
+.avatar {
+  width: 46px; height: 46px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; font-weight: 700;
+  color: #2f6fed;
+  background: #eef4ff;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.account-main { flex: 1; min-width: 0; margin-left: 12px; }
+.account-name { font-size: 15px; font-weight: 600; color: #1f2430; }
+.account-meta { margin-top: 3px; font-size: 12px; color: #98a1b3; }
+.account-link { font-size: 13px; color: #2f6fed; cursor: pointer; flex-shrink: 0; }
+.account-empty { margin-top: 12px; font-size: 14px; color: #7b8496; }
 
 /* ===== 类型切换 ===== */
 .tabs { display: flex; margin-bottom: 16px; }

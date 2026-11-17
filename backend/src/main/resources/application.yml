@@ -4,6 +4,8 @@ server:
     max-swallow-size: 10MB
 
 spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
   application:
     name: lostfound
   datasource:

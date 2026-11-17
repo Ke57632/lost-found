@@ -12,7 +12,14 @@
         <text class="nav-link" @click="goPublish">发布</text>
         <text class="nav-link" @click="goMy">我的</text>
         <text class="nav-link" @click="goDashboard">数据大屏</text>
-        <text class="nav-link" @click="goLogin">后台管理</text>
+        <text v-if="isAdmin" class="nav-link" @click="goAdmin">后台管理</text>
+      </view>
+      <view class="nav-auth">
+        <view v-if="!currentUser" class="login-btn" @click="goLogin">登录 / 注册</view>
+        <template v-else>
+          <text class="nav-user" @click="goMy">👤 {{ currentUser.nickname || currentUser.username }}</text>
+          <text class="nav-logout" @click="logout">退出</text>
+        </template>
       </view>
     </view>
 
@@ -46,6 +53,38 @@
     </view>
 
     <view class="wrap">
+      <!-- AI 找物 -->
+      <view class="ai-card">
+        <view class="ai-head">
+          <view class="ai-avatar">🤖</view>
+          <view class="ai-head-text">
+            <view class="ai-title">问问 AI，帮你找物</view>
+            <view class="ai-sub">用一句话描述丢失或捡到的东西，AI 会在全校记录里做语义比对</view>
+          </view>
+          <text class="ai-badge">DeepSeek 驱动</text>
+        </view>
+        <view class="ai-input-row">
+          <input
+            v-model="aiQuery"
+            class="ai-input"
+            maxlength="300"
+            confirm-type="search"
+            placeholder="例如：昨天在图书馆丢了一把黑色雨伞"
+            placeholder-class="ai-ph"
+            @confirm="askAi"
+          />
+          <view class="ai-btn" :class="{ loading: aiLoading }" @click="askAi">
+            {{ aiLoading ? '思考中…' : '问问 AI' }}
+          </view>
+        </view>
+        <view class="ai-examples">
+          <text class="ai-example-label">试试：</text>
+          <text v-for="q in aiExamples" :key="q" class="ai-example" @click="useAiExample(q)">
+            {{ q }}
+          </text>
+        </view>
+      </view>
+
       <!-- 类型切换 -->
       <view class="tabs">
         <view :class="['tab', type === 'lost' ? 'on' : '']" @click="switchType('lost')">
@@ -137,7 +176,7 @@
             <text class="cover-hint">暂无图片</text>
           </view>
           <text class="modal-close" @click="closeDetail">×</text>
-          <text :class="['badge', 's' + detail.status]">{{ statusText(detail.status) }}</text>
+          <text :class="['badge', 's' + detail.status]">{{ statusText(detail.status, detailType) }}</text>
         </view>
 
         <view class="modal-body">
@@ -157,7 +196,7 @@
             </view>
             <view class="info-row">
               <text class="info-k">{{ detailType === 'lost' ? '丢失时间' : '拾获时间' }}</text>
-              <text class="info-v">{{ timeText(detail) }}</text>
+              <text class="info-v">{{ timeText(detail, detailType) }}</text>
             </view>
             <view class="info-row">
               <text class="info-k">联系方式</text>
@@ -231,6 +270,52 @@
         </view>
       </view>
     </view>
+
+    <!-- AI 结果弹层 -->
+    <view v-if="aiOpen" class="overlay" @click="aiOpen = false">
+      <view class="modal ai-modal" @click.stop>
+        <view class="ai-modal-head">
+          <view>
+            <view class="ai-modal-title">🤖 AI 找物结果</view>
+            <view class="ai-modal-sub">
+              {{ aiSource === 'ai' ? 'DeepSeek 语义匹配 · 只检索待处理记录' : 'AI 暂不可用，已按关键词兜底匹配' }}
+            </view>
+          </view>
+          <text class="modal-close ai-close" @click="aiOpen = false">×</text>
+        </view>
+
+        <view class="ai-reply">{{ aiReply }}</view>
+
+        <view v-if="aiItems.length" class="ai-results">
+          <view
+            v-for="m in aiItems"
+            :key="m.type + '-' + m.id"
+            class="ai-result"
+            @click="openAiItem(m)"
+          >
+            <image v-if="m.imageUrl" :src="m.imageUrl" class="ai-thumb" mode="aspectFill" />
+            <view v-else class="ai-thumb-empty">{{ categoryEmoji(m.category) }}</view>
+            <view class="ai-result-main">
+              <view class="ai-result-top">
+                <text class="ai-result-title">{{ m.title }}</text>
+                <text class="ai-score">{{ percent(m.score) }}%</text>
+              </view>
+              <view class="ai-result-meta">
+                {{ m.type === 'lost' ? '失物' : '拾物' }} · {{ m.category }} ·
+                {{ m.location || '地点未填写' }}
+              </view>
+              <view v-if="m.reason" class="ai-result-reason">{{ m.reason }}</view>
+            </view>
+            <text class="ai-go">详情 →</text>
+          </view>
+        </view>
+        <view v-else class="ai-empty">没有找到相似记录，换个描述试试，或者直接发布一条信息。</view>
+
+        <view class="modal-actions">
+          <view class="btn ghost" @click="aiOpen = false">关闭</view>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -261,31 +346,53 @@ export default {
       claimLostId: null,
       claimDesc: '',
       submitting: false,
-      claimedFoundIds: []
+      claimedFoundIds: [],
+      currentUser: null,
+      aiQuery: '',
+      aiExamples: [
+        '昨天在图书馆丢了一把黑色雨伞',
+        '捡到一个白色无线耳机',
+        '校园卡丢了，在三食堂附近'
+      ],
+      aiLoading: false,
+      aiOpen: false,
+      aiReply: '',
+      aiSource: '',
+      aiItems: []
     }
   },
   computed: {
+    isAdmin() {
+      return !!this.currentUser && this.currentUser.role === 1
+    },
     claimDone() {
       if (!this.detail) return false
       return this.claimedFoundIds.indexOf(this.detail.id) > -1
     }
   },
   onLoad() {
+    this.refreshUser()
     this.fetchList()
     this.loadStats()
+  },
+  onShow() {
+    this.refreshUser()
   },
   methods: {
     user() {
       return auth.user
     },
-    statusText(s) {
-      if (this.type === 'lost') {
+    refreshUser() {
+      this.currentUser = auth.token ? auth.user : null
+    },
+    statusText(s, t) {
+      if ((t || this.type) === 'lost') {
         return { 0: '待寻找', 1: '已匹配', 2: '已找到', 3: '已关闭' }[s] || '待寻找'
       }
       return { 0: '待认领', 1: '已匹配', 2: '已归还', 3: '已关闭' }[s] || '待认领'
     },
-    timeText(it) {
-      return this.type === 'lost' ? it.lostTime : it.foundTime
+    timeText(it, t) {
+      return (t || this.type) === 'lost' ? it.lostTime : it.foundTime
     },
     categoryEmoji(c) {
       return {
@@ -368,6 +475,48 @@ export default {
       this.page += 1
       this.fetchList()
     },
+    percent(score) {
+      const n = Number(score || 0)
+      return Math.round(Math.max(0, Math.min(1, n)) * 100)
+    },
+    useAiExample(q) {
+      this.aiQuery = q
+      this.askAi()
+    },
+    async askAi() {
+      if (this.aiLoading) return
+      const query = (this.aiQuery || '').trim()
+      if (!query) {
+        uni.showToast({ title: '先描述一下丢失或捡到的物品', icon: 'none' })
+        return
+      }
+      this.aiLoading = true
+      try {
+        const data = await api.aiSearch({ query })
+        this.aiReply = (data && data.reply) || '已完成语义比对。'
+        this.aiSource = (data && data.source) || 'rule'
+        this.aiItems = (data && data.items) || []
+        this.aiOpen = true
+      } catch (e) {
+        /* 已统一提示 */
+      } finally {
+        this.aiLoading = false
+      }
+    },
+    async openAiItem(m) {
+      try {
+        const detail =
+          m.type === 'lost' ? await api.lostDetail(m.id) : await api.foundDetail(m.id)
+        this.aiOpen = false
+        this.detailType = m.type
+        this.detail = detail
+        this.claimOpen = false
+        this.claimLostId = null
+        this.claimDesc = ''
+      } catch (e) {
+        /* 已统一提示 */
+      }
+    },
     openDetail(it) {
       this.detailType = this.type
       this.detail = it
@@ -447,6 +596,13 @@ export default {
       uni.reLaunch({ url: '/pages/home/home' })
     },
     goPublish() {
+      if (!auth.token || !auth.user) {
+        uni.showToast({ title: '请先登录后再发布', icon: 'none' })
+        uni.navigateTo({
+          url: '/pages/login/login?redirect=' + encodeURIComponent('/pages/publish/publish')
+        })
+        return
+      }
       uni.navigateTo({ url: '/pages/publish/publish' })
     },
     goPublishFound() {
@@ -465,6 +621,22 @@ export default {
     },
     goLogin() {
       uni.navigateTo({ url: '/pages/login/login' })
+    },
+    goAdmin() {
+      uni.navigateTo({ url: '/pages/admin/admin' })
+    },
+    logout() {
+      uni.showModal({
+        title: '退出登录',
+        content: '确定要退出当前账号吗？',
+        success: (res) => {
+          if (!res.confirm) return
+          if (auth.token) api.logout().catch(() => {})
+          auth.logout()
+          this.currentUser = null
+          uni.showToast({ title: '已退出登录', icon: 'none' })
+        }
+      })
     }
   }
 }
@@ -506,6 +678,20 @@ export default {
 }
 .nav-link:hover { color: #2f6fed; }
 .nav-link.on { color: #2f6fed; font-weight: 600; }
+.nav-auth { display: flex; align-items: center; margin-left: 20px; }
+.login-btn {
+  height: 34px;
+  padding: 0 18px;
+  display: flex; align-items: center;
+  font-size: 13px; color: #ffffff;
+  background: linear-gradient(90deg, #2f6fed, #4b8bff);
+  border-radius: 17px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(47, 111, 237, 0.25);
+}
+.nav-user { font-size: 13px; color: #1f2430; cursor: pointer; }
+.nav-logout { margin-left: 12px; font-size: 12px; color: #98a1b3; cursor: pointer; }
+.nav-logout:hover { color: #e5484d; }
 
 /* ===== 头图 ===== */
 .hero {
@@ -561,6 +747,77 @@ export default {
 
 /* ===== 内容区 ===== */
 .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 20px 0; }
+
+/* ===== AI 找物 ===== */
+.ai-card {
+  margin-bottom: 18px;
+  padding: 20px 22px;
+  background: linear-gradient(120deg, #f2f7ff 0%, #eef3ff 45%, #f7f4ff 100%);
+  border: 1px solid #dbe6fb;
+  border-radius: 16px;
+}
+.ai-head { display: flex; align-items: center; }
+.ai-avatar {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(47, 111, 237, 0.12);
+  flex-shrink: 0;
+}
+.ai-head-text { flex: 1; min-width: 0; margin-left: 12px; }
+.ai-title { font-size: 16px; font-weight: 700; color: #1f2430; }
+.ai-sub { margin-top: 3px; font-size: 12px; color: #7b8496; }
+.ai-badge {
+  padding: 3px 10px;
+  font-size: 11px;
+  color: #2f6fed;
+  background: #ffffff;
+  border: 1px solid #d8e6ff;
+  border-radius: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ai-input-row { display: flex; margin-top: 14px; }
+.ai-input {
+  flex: 1;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  color: #1f2430;
+  background: #ffffff;
+  border: 1px solid #dbe6fb;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+.ai-ph { color: #a2aabc; }
+.ai-btn {
+  margin-left: 10px;
+  padding: 0 22px;
+  height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: #ffffff;
+  background: linear-gradient(90deg, #2f6fed, #4b8bff);
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ai-btn.loading { opacity: 0.7; pointer-events: none; }
+.ai-examples { display: flex; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.ai-example-label { font-size: 12px; color: #98a1b3; }
+.ai-example {
+  margin: 4px 8px 0 0;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #4b5563;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px dashed #cfdcf5;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.ai-example:hover { color: #2f6fed; border-color: #7ea9f5; }
 
 .tabs { display: flex; margin-bottom: 14px; }
 .tab {
@@ -853,6 +1110,98 @@ export default {
 .claim-actions { display: flex; justify-content: flex-end; margin-top: 14px; }
 .claim-actions .btn { margin-left: 10px; }
 
+/* ===== AI 结果弹层 ===== */
+.ai-modal { max-width: 680px; padding: 22px 26px 24px; }
+.ai-modal-head { display: flex; align-items: flex-start; justify-content: space-between; }
+.ai-modal-title { font-size: 18px; font-weight: 700; color: #1f2430; }
+.ai-modal-sub { margin-top: 4px; font-size: 12px; color: #98a1b3; }
+.ai-close {
+  position: static;
+  width: 30px; height: 30px;
+  color: #7b8496;
+  background: #f2f5fa;
+  flex-shrink: 0;
+}
+.ai-close:hover { color: #1f2430; }
+.ai-reply {
+  margin-top: 14px;
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #3c4658;
+  background: #f2f7ff;
+  border-left: 3px solid #2f6fed;
+  border-radius: 8px;
+}
+.ai-results { margin-top: 14px; }
+.ai-result {
+  display: flex; align-items: center;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: #ffffff;
+  border: 1px solid #eaeef6;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.ai-result:hover {
+  border-color: #7ea9f5;
+  box-shadow: 0 8px 22px rgba(47, 111, 237, 0.12);
+  transform: translateY(-1px);
+}
+.ai-thumb {
+  width: 64px; height: 64px;
+  border-radius: 10px;
+  background: #eef2f9;
+  flex-shrink: 0;
+}
+.ai-thumb-empty {
+  width: 64px; height: 64px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  background: linear-gradient(135deg, #eef3ff, #e6ecfa);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.ai-result-main { flex: 1; min-width: 0; margin-left: 12px; }
+.ai-result-top { display: flex; align-items: center; }
+.ai-result-title {
+  font-size: 15px; font-weight: 600; color: #1f2430;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ai-score {
+  margin-left: 8px;
+  padding: 1px 8px;
+  font-size: 11px;
+  color: #e07b00;
+  background: #fff5e6;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.ai-result-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #98a1b3;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ai-result-reason {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #5b6474;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ai-go { margin-left: 10px; font-size: 12px; color: #2f6fed; flex-shrink: 0; }
+.ai-empty {
+  margin-top: 14px;
+  padding: 22px;
+  font-size: 13px;
+  color: #98a1b3;
+  text-align: center;
+  background: #f8fafd;
+  border: 1px dashed #dfe6f2;
+  border-radius: 10px;
+}
+
 /* ===== 响应式 ===== */
 @media (max-width: 900px) {
   .topbar { padding: 0 18px; }
@@ -862,11 +1211,17 @@ export default {
 }
 @media (max-width: 640px) {
   .nav { display: none; }
+  .nav-auth { margin-left: auto; }
   .grid { grid-template-columns: 1fr; }
   .hero-inner { padding: 30px 18px; }
   .search { height: 46px; }
   .modal-cover { height: 200px; }
   .modal-body { padding: 18px 18px 22px; }
   .overlay { padding: 16px 10px; }
+  .ai-card { padding: 16px; }
+  .ai-badge { display: none; }
+  .ai-input-row { flex-direction: column; }
+  .ai-btn { margin: 10px 0 0; }
+  .ai-modal { padding: 18px 16px 20px; }
 }
 </style>

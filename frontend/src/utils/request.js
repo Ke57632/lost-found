@@ -92,6 +92,9 @@ export const api = {
   matchByLost: (id) => request({ url: '/api/match/lost/' + id }),
   matchByFound: (id) => request({ url: '/api/match/found/' + id }),
 
+  // 首页 AI 找物（自然语言）
+  aiSearch: (data) => request({ url: '/api/ai/search', method: 'POST', data, timeout: 40000 }),
+
   // 失物
   lostList: (params) => request({ url: '/api/admin/lost', data: params }),
   deleteLost: (id) => request({ url: '/api/admin/lost/' + id, method: 'DELETE' }),

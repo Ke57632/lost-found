@@ -46,7 +46,7 @@
 
           <view class="hint">
             演示账号：admin / 123456（管理员）、zhangsan / 123456（学生）
-            <text class="student-entry" @click="goPublish">不登录，直接去发布 →</text>
+            <text class="student-entry" @click="goHome">先逛逛首页 →</text>
           </view>
         </template>
 
@@ -109,6 +109,7 @@ export default {
     return {
       mode: 'login',
       loading: false,
+      redirect: '',
       loginForm: { username: 'admin', password: '123456' },
       regForm: { username: '', nickname: '', phone: '', password: '', confirm: '' }
     }
@@ -117,8 +118,11 @@ export default {
     if (options && options.mode === 'register') {
       this.mode = 'register'
     }
+    if (options && options.redirect) {
+      this.redirect = decodeURIComponent(options.redirect)
+    }
     if (auth.token && auth.user) {
-      uni.reLaunch({ url: auth.homePage() })
+      uni.reLaunch({ url: this.redirect || auth.homePage() })
     }
   },
   methods: {
@@ -156,7 +160,7 @@ export default {
         })
         auth.login(data.token, data.user)
         uni.showToast({ title: '登录成功', icon: 'success' })
-        setTimeout(() => uni.reLaunch({ url: auth.homePage() }), 400)
+        setTimeout(() => uni.reLaunch({ url: this.redirect || auth.homePage() }), 400)
       } catch (e) {
         /* 已统一提示 */
       } finally {
@@ -184,7 +188,7 @@ export default {
         })
         auth.login(data.token, data.user)
         uni.showToast({ title: '注册成功', icon: 'success' })
-        setTimeout(() => uni.reLaunch({ url: auth.homePage() }), 500)
+        setTimeout(() => uni.reLaunch({ url: this.redirect || auth.homePage() }), 500)
       } catch (e) {
         /* 已统一提示 */
       } finally {
@@ -193,6 +197,9 @@ export default {
     },
     goPublish() {
       uni.navigateTo({ url: '/pages/publish/publish' })
+    },
+    goHome() {
+      uni.reLaunch({ url: '/pages/home/home' })
     }
   }
 }
