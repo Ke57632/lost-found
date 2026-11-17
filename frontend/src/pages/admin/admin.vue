@@ -50,6 +50,7 @@
           <item-table v-else-if="active === 'lost'" type="lost" />
           <item-table v-else-if="active === 'found'" type="found" />
           <match-table v-else-if="active === 'match'" />
+          <claim-table v-else-if="active === 'claim'" />
           <user-table v-else-if="active === 'user'" />
         </view>
       </scroll-view>
@@ -58,13 +59,14 @@
 </template>
 
 <script>
-import { auth } from '@/utils/request.js'
+import { api, auth } from '@/utils/request.js'
 
 const MENUS = [
   { key: 'overview', label: '数据概览', icon: '📊', desc: '平台核心指标与最新匹配情况' },
   { key: 'lost', label: '失物管理', icon: '🎒', desc: '管理所有用户发布的失物信息，可修改状态或删除违规内容' },
   { key: 'found', label: '拾物管理', icon: '🙌', desc: '管理所有用户发布的拾物信息，可修改状态或删除违规内容' },
   { key: 'match', label: '匹配记录', icon: '🔗', desc: 'AI 自动生成的失物-拾物匹配结果，人工确认后计入成功率' },
+  { key: 'claim', label: '认领审批', icon: '🤝', desc: '审核失主发起的认领申请，线下核销后完成物品归还闭环' },
   { key: 'user', label: '用户管理', icon: '👥', desc: '查看通过演示账号登录的用户信息' }
 ]
 
@@ -88,6 +90,10 @@ export default {
   onLoad() {
     if (!auth.token) {
       uni.redirectTo({ url: '/pages/login/login' })
+      return
+    }
+    if (!auth.isAdmin()) {
+      uni.reLaunch({ url: '/pages/publish/publish' })
     }
   },
   methods: {
@@ -102,8 +108,9 @@ export default {
         content: '确定退出登录吗？',
         success: (res) => {
           if (!res.confirm) return
+          api.logout().catch(() => {})
           auth.logout()
-          uni.redirectTo({ url: '/pages/login/login' })
+          uni.reLaunch({ url: '/pages/login/login' })
         }
       })
     }

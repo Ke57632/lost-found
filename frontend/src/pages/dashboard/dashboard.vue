@@ -58,6 +58,16 @@
             <view class="stat-label">匹配成功率</view>
           </view>
         </view>
+        <view class="stat-card" style="--accent: #ff7a6b">
+          <view class="stat-icon">⏱️</view>
+          <view class="stat-body">
+            <view class="stat-value">
+              <text class="num">{{ display.avgRecoveryHours }}</text>
+              <text class="suffix">h</text>
+            </view>
+            <view class="stat-label">平均找回时长</view>
+          </view>
+        </view>
       </view>
 
       <!-- 三张图表 -->
@@ -157,13 +167,15 @@ export default {
         totalFound: 0,
         matchCount: 0,
         successRate: 0,
-        todayNew: 0
+        todayNew: 0,
+        avgRecoveryHours: 0
       },
       display: {
         totalLost: '0',
         totalFound: '0',
         matchCount: '0',
-        successRate: '0.0'
+        successRate: '0.0',
+        avgRecoveryHours: '0.0'
       },
       trend: [],
       category: [],
@@ -202,7 +214,7 @@ export default {
       return {
         axisLine: { lineStyle: { color: '#20456e' } },
         axisTick: { show: false },
-        axisLabel: { color: '#8fb6da', fontSize: 11 }
+        axisLabel: { color: '#475569', fontSize: 13 }
       }
     },
     trendOption() {
@@ -212,17 +224,17 @@ export default {
           trigger: 'axis',
           backgroundColor: 'rgba(6,19,37,.92)',
           borderColor: 'rgba(0,212,255,.3)',
-          textStyle: { color: '#e6f2ff', fontSize: 12 }
+          textStyle: { color: '#e6f2ff', fontSize: 14 }
         },
         legend: {
           data: ['失物', '拾物'],
           right: 8,
           top: 0,
-          itemWidth: 10,
+          itemWidth: 14,
           itemHeight: 10,
-          textStyle: { color: '#8fb6da', fontSize: 11 }
+          textStyle: { color: '#475569', fontSize: 13 }
         },
-        grid: { left: 44, right: 18, top: 38, bottom: 26 },
+        grid: { left: 52, right: 20, top: 44, bottom: 34 },
         xAxis: Object.assign(
           { type: 'category', boundaryGap: false, data: this.trend.map((d) => d.date) },
           this.axisCommon
@@ -231,7 +243,7 @@ export default {
           type: 'value',
           minInterval: 1,
           splitLine: { lineStyle: { color: 'rgba(32,69,110,.5)' } },
-          axisLabel: { color: '#8fb6da', fontSize: 11 }
+          axisLabel: { color: '#475569', fontSize: 13 }
         },
         series: [
           {
@@ -239,7 +251,7 @@ export default {
             type: 'line',
             smooth: true,
             symbol: 'circle',
-            symbolSize: 6,
+            symbolSize: 8,
             data: this.trend.map((d) => d.lost),
             itemStyle: { color: '#00d4ff' },
             lineStyle: { width: 2.5, color: '#00d4ff' },
@@ -255,7 +267,7 @@ export default {
             type: 'line',
             smooth: true,
             symbol: 'circle',
-            symbolSize: 6,
+            symbolSize: 8,
             data: this.trend.map((d) => d.found),
             itemStyle: { color: '#22e0a1' },
             lineStyle: { width: 2.5, color: '#22e0a1' },
@@ -277,14 +289,14 @@ export default {
           axisPointer: { type: 'shadow' },
           backgroundColor: 'rgba(6,19,37,.92)',
           borderColor: 'rgba(0,212,255,.3)',
-          textStyle: { color: '#e6f2ff', fontSize: 12 }
+          textStyle: { color: '#e6f2ff', fontSize: 14 }
         },
-        grid: { left: 78, right: 48, top: 16, bottom: 20 },
+        grid: { left: 96, right: 58, top: 20, bottom: 32 },
         xAxis: {
           type: 'value',
           minInterval: 1,
           splitLine: { lineStyle: { color: 'rgba(32,69,110,.45)' } },
-          axisLabel: { color: '#8fb6da', fontSize: 11 }
+          axisLabel: { color: '#475569', fontSize: 13 }
         },
         yAxis: {
           type: 'category',
@@ -292,12 +304,12 @@ export default {
           data: this.location.map((d) => d.name),
           axisLine: { lineStyle: { color: '#20456e' } },
           axisTick: { show: false },
-          axisLabel: { color: '#b9d6f2', fontSize: 11 }
+          axisLabel: { color: '#1f3b57', fontSize: 13, fontWeight: 500 }
         },
         series: [
           {
             type: 'bar',
-            barWidth: 12,
+            barWidth: 16,
             data: this.location.map((d) => d.value),
             itemStyle: {
               borderRadius: [0, 6, 6, 0],
@@ -306,7 +318,7 @@ export default {
                 { offset: 1, color: '#00d4ff' }
               ])
             },
-            label: { show: true, position: 'right', color: '#9fc0e0', fontSize: 11 }
+            label: { show: true, position: 'right', color: '#334155', fontSize: 13, fontWeight: 500 }
           }
         ]
       }
@@ -318,7 +330,7 @@ export default {
           trigger: 'item',
           backgroundColor: 'rgba(6,19,37,.92)',
           borderColor: 'rgba(0,212,255,.3)',
-          textStyle: { color: '#e6f2ff', fontSize: 12 },
+          textStyle: { color: '#e6f2ff', fontSize: 14 },
           formatter: '{b}: {c} 件 ({d}%)'
         },
         color: ['#00d4ff', '#2b7de9', '#8b7bff', '#22e0a1', '#ffb547', '#ff7a6b', '#5ad8f0'],
@@ -327,9 +339,9 @@ export default {
           orient: 'vertical',
           right: 6,
           top: 'center',
-          itemWidth: 10,
+          itemWidth: 14,
           itemHeight: 10,
-          textStyle: { color: '#8fb6da', fontSize: 11 }
+          textStyle: { color: '#475569', fontSize: 13 }
         },
         series: [
           {
@@ -338,8 +350,8 @@ export default {
             center: ['36%', '52%'],
             avoidLabelOverlap: true,
             itemStyle: { borderColor: '#081a32', borderWidth: 2 },
-            label: { color: '#cfe6ff', fontSize: 11 },
-            labelLine: { length: 8, length2: 8, lineStyle: { color: '#20456e' } },
+            label: { color: '#334155', fontSize: 13, fontWeight: 500 },
+            labelLine: { length: 8, length2: 8, lineStyle: { color: '#94a3b8' } },
             data: this.category
           }
         ]
@@ -400,6 +412,7 @@ export default {
         this.animateNumber('totalFound', Number(o.value.totalFound) || 0, 0)
         this.animateNumber('matchCount', Number(o.value.matchCount) || 0, 0)
         this.animateNumber('successRate', Number(o.value.successRate) || 0, 1)
+        this.animateNumber('avgRecoveryHours', Number(o.value.avgRecoveryHours) || 0, 1)
       } else {
         failed = true
       }
@@ -429,464 +442,279 @@ export default {
 </script>
 
 <style scoped>
+/* ===== 变量 ===== */
 .viewport {
+  --bg-0: #eef2f8;
+  --bg-1: #f8fafd;
+  --card: #ffffff;
+  --line: #e3e9f2;
+  --line-hover: #cfe0f8;
+  --text-1: #1f2937;
+  --text-2: #6b7280;
+  --text-3: #9aa4b5;
+  --primary: #2f6fed;
+  --cyan: #0ea5e9;
+  --green: #16a34a;
+  --violet: #7c3aed;
+  --amber: #f59e0b;
+  --shadow: 0 2px 12px rgba(31, 36, 48, 0.06);
+  --gap: 14px;
+
   position: fixed;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  left: 0; top: 0; right: 0; bottom: 0;
   overflow: hidden;
-  background: #050f1e;
+  background: var(--bg-0);
 }
 
 .screen {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  left: 50%; top: 50%;
   display: flex;
   flex-direction: column;
   width: 1920px;
   height: 1080px;
   padding: 16px 22px 18px;
-  background: radial-gradient(circle at 50% 0%, rgba(0, 100, 180, 0.28), transparent 55%),
-    linear-gradient(180deg, #07182c 0%, #050f1e 100%);
+  background:
+    radial-gradient(1200px 480px at 50% -10%, rgba(47, 111, 237, 0.10), transparent 60%),
+    linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
   transform-origin: center center;
   overflow: hidden;
 }
 
+/* 网格背景：浅色下用更淡的蓝灰 */
 .bg-glow {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  background-image: linear-gradient(rgba(0, 150, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 150, 255, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(47, 111, 237, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 111, 237, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
   pointer-events: none;
 }
 
-/* 顶部 */
+/* ===== 顶部 ===== */
+.header-left { display: flex; align-items: center; }
+.header-right { display: flex; align-items: center; }
+
 .header {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex: 0 0 60px;
+  flex: 0 0 68px;
   padding: 0 8px;
-  border-bottom: 1px solid rgba(0, 212, 255, 0.18);
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
+  border-bottom: 1px solid var(--line);
 }
 
 .logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  margin-right: 14px;
-  font-size: 22px;
+  display: flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px;
+  margin-right: 16px;
+  font-size: 26px;
   border-radius: 12px;
-  background: rgba(0, 212, 255, 0.1);
-  border: 1px solid rgba(0, 212, 255, 0.35);
-  box-shadow: 0 0 18px rgba(0, 212, 255, 0.25);
+  background: #eef4ff;
+  border: 1px solid #d6e4ff;
 }
 
 .title {
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: 4px;
+  font-size: 32px; font-weight: 700; letter-spacing: 3px;
   white-space: nowrap;
-  background: linear-gradient(90deg, #e6f2ff 0%, #00d4ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--text-1);
+  background: linear-gradient(90deg, #1f2937 0%, #2f6fed 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
-.subtitle {
-  margin-top: 3px;
-  font-size: 10px;
-  letter-spacing: 2.5px;
-  color: #5d84ad;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-}
+.subtitle { margin-top: 4px; font-size: 12px; letter-spacing: 2.5px; color: var(--text-3); }
 
 .today {
-  display: flex;
-  align-items: baseline;
-  margin-right: 22px;
-  padding: 7px 16px;
+  display: flex; align-items: baseline;
+  margin-right: 22px; padding: 7px 16px;
   border-radius: 8px;
-  background: rgba(0, 212, 255, 0.08);
-  border: 1px solid rgba(0, 212, 255, 0.2);
+  background: #eef4ff;
+  border: 1px solid #d6e4ff;
 }
-
-.today-label {
-  font-size: 12px;
-  color: #8fb6da;
-}
-
+.today-label { font-size: 14px; color: var(--text-2); }
 .today-value {
   margin-left: 8px;
   font-family: 'Bahnschrift', Consolas, monospace;
-  font-size: 20px;
-  font-weight: 700;
-  color: #22e0a1;
-  text-shadow: 0 0 12px rgba(34, 224, 161, 0.5);
-}
-
-.clock {
-  text-align: right;
+  font-size: 24px; font-weight: 700;
+  color: var(--green);
 }
 
 .clock-time {
   font-family: 'Bahnschrift', Consolas, monospace;
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  color: #cfe9ff;
+  font-size: 30px; font-weight: 600; letter-spacing: 1px;
+  color: var(--text-1);
 }
+.clock-date { margin-top: 2px; font-size: 13px; color: var(--text-3); letter-spacing: 1px; }
 
-.clock-date {
-  margin-top: 2px;
-  font-size: 11px;
-  color: #6f96bd;
-  letter-spacing: 1px;
-}
-
-/* 翻牌器 */
-.stats {
-  display: flex;
-  flex: 0 0 96px;
-  margin-top: 14px;
-}
+/* ===== 翻牌器 ===== */
+.stats { display: flex; flex: 0 0 104px; margin-top: var(--gap); }
 
 .stat-card {
   position: relative;
-  display: flex;
-  align-items: center;
+  display: flex; align-items: center;
   flex: 1;
-  margin-right: 14px;
+  margin-right: var(--gap);
   padding: 0 26px;
-  background: linear-gradient(135deg, rgba(10, 42, 78, 0.85), rgba(8, 26, 50, 0.85));
-  border: 1px solid rgba(0, 212, 255, 0.22);
-  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
   overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.stat-card:last-child { margin-right: 0; }
+.stat-card:hover {
+  border-color: var(--line-hover);
+  box-shadow: 0 6px 20px rgba(47, 111, 237, 0.10);
 }
 
-.stat-card:last-child {
-  margin-right: 0;
-}
-
+/* 左侧强调条：浅色下用实色细条即可 */
 .stat-card::before {
   content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
+  position: absolute; left: 0; top: 12px; bottom: 12px;
   width: 3px;
+  border-radius: 0 3px 3px 0;
   background: var(--accent);
-  box-shadow: 0 0 14px var(--accent);
 }
 
 .stat-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
+  display: flex; align-items: center; justify-content: center;
+  width: 58px; height: 58px;
   margin-right: 18px;
-  font-size: 26px;
+  font-size: 27px;
   border-radius: 12px;
-  background: rgba(0, 212, 255, 0.1);
-  border: 1px solid rgba(0, 212, 255, 0.2);
+  background: #f4f7fc;
+  border: 1px solid var(--line);
 }
 
 .stat-value {
-  display: flex;
-  align-items: baseline;
-  font-family: 'DIN Alternate', 'Bahnschrift', 'Consolas', monospace;
+  display: flex; align-items: baseline;
+  font-family: 'DIN Alternate', 'Bahnschrift', Consolas, monospace;
   color: var(--accent);
-  text-shadow: 0 0 16px rgba(0, 212, 255, 0.45);
 }
+.num { font-size: 42px; font-weight: 700; letter-spacing: 1px; }
+.suffix { margin-left: 4px; font-size: 20px; }
+.stat-label { margin-top: 5px; font-size: 15px; color: var(--text-2); letter-spacing: 1px; }
 
-.num {
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.suffix {
-  margin-left: 4px;
-  font-size: 16px;
-}
-
-.stat-label {
-  margin-top: 4px;
-  font-size: 13px;
-  color: #8fb6da;
-  letter-spacing: 1px;
-}
-
-/* 图表 */
-.charts {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  margin-top: 14px;
-}
+/* ===== 面板 ===== */
+.charts { display: flex; flex: 1; min-height: 0; margin-top: var(--gap); }
 
 .panel {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  margin-right: 14px;
-  padding: 12px 14px 8px;
-  background: linear-gradient(180deg, rgba(10, 38, 68, 0.72) 0%, rgba(7, 22, 40, 0.78) 100%);
-  border: 1px solid rgba(0, 212, 255, 0.18);
-  border-radius: 10px;
-  box-shadow: inset 0 0 30px rgba(0, 120, 200, 0.08);
+  display: flex; flex-direction: column;
+  flex: 1; min-width: 0;
+  margin-right: var(--gap);
+  padding: 14px 16px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
 }
+.panel:last-child { margin-right: 0; }
 
-.panel:last-child {
-  margin-right: 0;
-}
-
+/* 顶部高光条：浅色版用主色渐变细条 */
 .panel::before {
   content: '';
-  position: absolute;
-  left: 12px;
-  top: -1px;
-  width: 60px;
-  height: 2px;
-  background: linear-gradient(90deg, #00d4ff, transparent);
+  position: absolute; left: 16px; top: 0;
+  width: 54px; height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, var(--primary), transparent);
 }
+
+.panel--trend { flex: 2.2; }
+.panel--location { flex: 1.2; }
+.panel--category { flex: 1; }
 
 .panel-title {
-  display: flex;
-  align-items: center;
-  padding: 0 2px 8px;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  color: #d6ecff;
+  display: flex; align-items: center;
+  padding: 6px 2px 10px;
+  font-size: 17px; font-weight: 600; letter-spacing: 1px;
+  color: var(--text-1);
 }
+.en { margin-left: 10px; font-size: 11px; letter-spacing: 2px; color: #7c8798; }
+.chart-wrap { flex: 1; min-height: 0; }
 
-.en {
-  margin-left: 10px;
-  font-size: 9px;
-  letter-spacing: 2px;
-  color: #4e7ba6;
-}
-
-.chart-wrap {
-  flex: 1;
-  min-height: 0;
-}
-
-.live {
-  display: flex;
-  align-items: center;
-  margin-left: auto;
-  font-size: 11px;
-  font-weight: 400;
-  color: #7fd7b8;
-}
-
+.live { display: flex; align-items: center; margin-left: auto; font-size: 13px; font-weight: 400; color: var(--green); }
 .dot {
-  width: 6px;
-  height: 6px;
-  margin-right: 6px;
-  background: #22e0a1;
-  border-radius: 50%;
-  box-shadow: 0 0 8px #22e0a1;
+  width: 6px; height: 6px; margin-right: 6px;
+  background: var(--green); border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
   animation: blink 1.6s infinite;
 }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-@keyframes blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
+/* ===== 底部表格 ===== */
+.bottom { display: flex; flex: 0 0 380px; min-height: 0; margin-top: var(--gap); }
+.panel--live { flex: 1; }
 
-/* 底部表格 */
-.bottom {
-  display: flex;
-  flex: 0 0 300px;
-  min-height: 0;
-  margin-top: 14px;
-}
-
-.table {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  font-size: 13px;
-}
+.table { display: flex; flex-direction: column; flex: 1; min-height: 0; font-size: 15px; }
 
 .tr {
-  display: flex;
-  align-items: center;
+  display: flex; align-items: center;
   padding: 9px 6px;
-  border-bottom: 1px solid rgba(32, 69, 110, 0.32);
+  border-bottom: 1px solid #f0f3f8;
 }
+.tr:hover { background: #f8fafd; }
 
 .th {
-  color: #6f96bd;
-  font-size: 12px;
-  letter-spacing: 1px;
-  border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+  color: #64748b;
+  font-size: 14px; letter-spacing: 1px;
+  border-bottom: 1px solid var(--line);
 }
+.tbody { flex: 1; overflow: hidden; }
+.td { padding-right: 12px; color: var(--text-1); }
+.td.time { width: 180px; color: var(--text-2); font-family: Consolas, monospace; font-size: 14px; }
+.td.lost, .td.found { flex: 1.1; min-width: 0; }
+.td.arrow { width: 40px; color: var(--primary); text-align: center; }
+.td.score { display: flex; align-items: center; width: 190px; }
+.td.type { width: 124px; }
+.td.state { width: 100px; }
 
-.tbody {
-  flex: 1;
-  overflow: hidden;
-}
-
-.td {
-  padding-right: 12px;
-  color: #c2dcf3;
-}
-
-.td.time {
-  width: 170px;
-  color: #7fa6c9;
-  font-family: Consolas, monospace;
-  font-size: 12px;
-}
-
-.td.lost,
-.td.found {
-  flex: 1.1;
-  min-width: 0;
-}
-
-.td.arrow {
-  width: 40px;
-  color: #2f6fed;
-  text-align: center;
-}
-
-.td.score {
-  display: flex;
-  align-items: center;
-  width: 170px;
-}
-
-.td.type {
-  width: 110px;
-}
-
-.td.state {
-  width: 90px;
-}
-
-.ellipsis {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
+.ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .bar {
-  flex: 1;
-  height: 6px;
+  flex: 1; height: 6px;
   border-radius: 3px;
-  background: rgba(43, 125, 233, 0.2);
+  background: #eef1f7;
   overflow: hidden;
 }
-
 .bar-inner {
-  height: 100%;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #2b7de9, #00d4ff);
-  box-shadow: 0 0 8px rgba(0, 212, 255, 0.6);
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--primary), #4b8bff);
   transition: width 0.6s ease;
 }
-
 .score-text {
-  width: 34px;
-  margin-left: 8px;
+  width: 42px; margin-left: 8px;
   font-family: Consolas, monospace;
-  font-size: 12px;
-  color: #7fe6ff;
+  font-size: 14px; color: var(--primary);
 }
 
-.tag {
-  display: inline-block;
-  padding: 2px 8px;
-  font-size: 11px;
-  border-radius: 4px;
-}
+.tag { display: inline-block; padding: 3px 9px; font-size: 13px; border-radius: 4px; }
+.tag.ai   { color: #6d28d9; background: #f5f0ff; border: 1px solid #e2d4ff; }
+.tag.rule { color: #b45309; background: #fffbeb; border: 1px solid #fde68a; }
 
-.tag.ai {
-  color: #b9a6ff;
-  background: rgba(139, 123, 255, 0.16);
-  border: 1px solid rgba(139, 123, 255, 0.35);
-}
+.state-tag { display: inline-block; padding: 3px 9px; font-size: 13px; border-radius: 4px; }
+.state-tag.s0 { color: #b45309; background: #fffbeb; border: 1px solid #fde68a; }
+.state-tag.s1 { color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; }
+.state-tag.s2 { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
 
-.tag.rule {
-  color: #ffc46b;
-  background: rgba(255, 181, 71, 0.14);
-  border: 1px solid rgba(255, 181, 71, 0.3);
-}
-
-.state-tag {
-  display: inline-block;
-  padding: 2px 8px;
-  font-size: 11px;
-  border-radius: 4px;
-}
-
-.state-tag.s0 {
-  color: #7fe6ff;
-  background: rgba(0, 212, 255, 0.12);
-  border: 1px solid rgba(0, 212, 255, 0.3);
-}
-
-.state-tag.s1 {
-  color: #7fd7b8;
-  background: rgba(34, 224, 161, 0.13);
-  border: 1px solid rgba(34, 224, 161, 0.32);
-}
-
-.state-tag.s2 {
-  color: #ff9b8f;
-  background: rgba(255, 122, 107, 0.12);
-  border: 1px solid rgba(255, 122, 107, 0.3);
-}
-
-.empty {
-  padding: 24px 0;
-  text-align: center;
-  font-size: 13px;
-  color: #4e7ba6;
-}
+.empty { padding: 24px 0; text-align: center; font-size: 15px; color: var(--text-3); }
 
 .error-tip {
-  position: absolute;
-  left: 50%;
-  bottom: 24px;
+  position: absolute; left: 50%; bottom: 24px;
   transform: translateX(-50%);
   padding: 10px 20px;
-  font-size: 13px;
-  color: #ffb3aa;
-  background: rgba(60, 20, 20, 0.85);
-  border: 1px solid rgba(255, 122, 107, 0.4);
+  font-size: 15px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
   border-radius: 8px;
+  box-shadow: var(--shadow);
 }
+
+/* ===== 说明 =====
+   大屏采用固定 1920×1080 画布 + transform 等比缩放，
+   因此不再使用基于窗口宽度的字号媒体查询（会与缩放叠加导致字更小）。 */
 </style>

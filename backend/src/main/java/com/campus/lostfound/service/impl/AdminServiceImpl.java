@@ -13,6 +13,7 @@ import com.campus.lostfound.repository.MatchRecordRepository;
 import com.campus.lostfound.repository.UserRepository;
 import com.campus.lostfound.service.AdminService;
 import com.campus.lostfound.service.DashboardService;
+import com.campus.lostfound.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -36,6 +37,7 @@ public class AdminServiceImpl implements AdminService {
     private final MatchRecordRepository matchRepo;
     private final UserRepository userRepo;
     private final DashboardService dashboardService;
+    private final NotificationService notificationService;
 
     private Pageable pageable(int page, int size, String sortField) {
         int p = Math.max(0, page);
@@ -143,16 +145,30 @@ public class AdminServiceImpl implements AdminService {
         record.setStatus(status);
         matchRepo.save(record);
 
-        // 确认匹配时，把对应的失物 / 拾物状态同步为「已匹配」
+        // 确认匹配时，把对应的失物 / 拾物状态同步为「已匹配」，并通知双方
         if (status == 1) {
-            lostRepo.findById(record.getLostId()).ifPresent(item -> {
-                item.setStatus(1);
-                lostRepo.save(item);
-            });
-            foundRepo.findById(record.getFoundId()).ifPresent(item -> {
-                item.setStatus(1);
-                foundRepo.save(item);
-            });
+            ItemLost lost = lostRepo.findById(record.getLostId()).orElse(null);
+            ItemFound found = foundRepo.findById(record.getFoundId()).orElse(null);
+            if (lost != null) {
+                lost.setStatus(1);
+                lostRepo.save(lost);
+            }
+            if (found != null) {
+                found.setStatus(1);
+                foundRepo.save(found);
+            }
+            String lostTitle = lost == null ? "失物" : lost.getTitle();
+            String foundTitle = found == null ? "拾物" : found.getTitle();
+            if (lost != null) {
+                notificationService.notify(lost.getUserId(), "match", "匹配结果已确认",
+                        "失物《" + lostTitle + "》与拾物《" + foundTitle + "》的匹配已由管理员确认，可发起认领",
+                        "match", record.getId());
+            }
+            if (found != null && (lost == null || !found.getUserId().equals(lost.getUserId()))) {
+                notificationService.notify(found.getUserId(), "match", "匹配结果已确认",
+                        "拾物《" + foundTitle + "》与失物《" + lostTitle + "》的匹配已确认，请留意失主的认领申请",
+                        "match", record.getId());
+            }
         }
 
         dashboardService.evictCache();

@@ -76,11 +76,11 @@
       }
     },
     {
-      "name": "09 登录（演示账号）",
+      "name": "09 登录（admin / 123456）",
       "request": {
         "method": "POST",
         "header": [ { "key": "Content-Type", "value": "application/json" } ],
-        "body": { "mode": "raw", "raw": "{\n  \"openid\": \"demo_001\"\n}" },
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\"\n}" },
         "url": { "raw": "{{baseUrl}}/api/user/login", "host": ["{{baseUrl}}"], "path": ["api", "user", "login"] }
       }
     },
@@ -100,6 +100,81 @@
         "header": [ { "key": "Content-Type", "value": "application/json; charset=utf-8" } ],
         "body": { "mode": "raw", "raw": "{\n  \"userId\": 1,\n  \"title\": \"\",\n  \"category\": \"其他\",\n  \"location\": \"图书馆\",\n  \"type\": \"lost\"\n}" },
         "url": { "raw": "{{baseUrl}}/api/item/lost", "host": ["{{baseUrl}}"], "path": ["api", "item", "lost"] }
+      }
+    },
+    {
+      "name": "12 我的认领",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/claim/my?userId=1", "host": ["{{baseUrl}}"], "path": ["api", "claim", "my"], "query": [ { "key": "userId", "value": "1" } ] }
+      }
+    },
+    {
+      "name": "13 发起认领",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json; charset=utf-8" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"lostId\": 1,\n  \"foundId\": 1,\n  \"operatorId\": 1,\n  \"claimDesc\": \"伞柄有裂痕，地点都在图书馆三楼\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/claim/apply", "host": ["{{baseUrl}}"], "path": ["api", "claim", "apply"] }
+      }
+    },
+    {
+      "name": "14 审核认领（拾主）",
+      "request": {
+        "method": "PUT",
+        "header": [ { "key": "Content-Type", "value": "application/json; charset=utf-8" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"operatorId\": 2,\n  \"approved\": true,\n  \"remark\": \"请携带学生证到失物招领处领取\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/claim/4/audit", "host": ["{{baseUrl}}"], "path": ["api", "claim", "4", "audit"] }
+      }
+    },
+    {
+      "name": "15 线下核销",
+      "request": {
+        "method": "PUT",
+        "header": [ { "key": "Content-Type", "value": "application/json; charset=utf-8" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"operatorId\": 2,\n  \"code\": \"123456\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/claim/4/verify", "host": ["{{baseUrl}}"], "path": ["api", "claim", "4", "verify"] }
+      }
+    },
+    {
+      "name": "16 我的站内消息",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/notification?userId=1&page=0&size=20", "host": ["{{baseUrl}}"], "path": ["api", "notification"], "query": [ { "key": "userId", "value": "1" }, { "key": "page", "value": "0" }, { "key": "size", "value": "20" } ] }
+      }
+    },
+    {
+      "name": "17 未读消息数",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/notification/unread?userId=1", "host": ["{{baseUrl}}"], "path": ["api", "notification", "unread"], "query": [ { "key": "userId", "value": "1" } ] }
+      }
+    },
+    {
+      "name": "18 全部标为已读",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/notification/read-all?userId=1", "host": ["{{baseUrl}}"], "path": ["api", "notification", "read-all"], "query": [ { "key": "userId", "value": "1" } ] }
+      }
+    },
+    {
+      "name": "19 后台认领分页",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/admin/claim?page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "admin", "claim"], "query": [ { "key": "page", "value": "0" }, { "key": "size", "value": "10" } ] }
+      }
+    },
+    {
+      "name": "20 大屏概览（含平均找回时长）",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/dashboard/overview", "host": ["{{baseUrl}}"], "path": ["api", "dashboard", "overview"] }
       }
     }
   ]

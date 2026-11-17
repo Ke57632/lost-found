@@ -13,70 +13,186 @@
       </view>
 
       <view class="login-right">
-        <view class="form-title">后台登录</view>
-        <view class="form-sub">请使用管理员账号登录</view>
-
-        <view class="field">
-          <text class="field-icon">👤</text>
-          <input v-model="username" class="field-input" placeholder="用户名" placeholder-class="ph" />
+        <view class="tabs">
+          <view :class="['tab', mode === 'login' ? 'on' : '']" @click="switchMode('login')">登录</view>
+          <view :class="['tab', mode === 'register' ? 'on' : '']" @click="switchMode('register')">注册</view>
         </view>
 
-        <view class="field">
-          <text class="field-icon">🔒</text>
-          <input
-            v-model="password"
-            class="field-input"
-            password
-            placeholder="密码"
-            placeholder-class="ph"
-            @confirm="submit"
-          />
-        </view>
+        <!-- 登录 -->
+        <template v-if="mode === 'login'">
+          <view class="form-title">欢迎回来</view>
+          <view class="form-sub">管理员进入后台，学生进入发布页</view>
 
-        <view class="login-btn" :class="{ loading }" @click="submit">
-          {{ loading ? '登录中...' : '登 录' }}
-        </view>
+          <view class="field">
+            <text class="field-icon">👤</text>
+            <input v-model="loginForm.username" class="field-input" placeholder="账号" placeholder-class="ph" />
+          </view>
 
-        <view class="hint">演示账号：admin / 123456</view>
+          <view class="field">
+            <text class="field-icon">🔒</text>
+            <input
+              v-model="loginForm.password"
+              class="field-input"
+              password
+              placeholder="密码"
+              placeholder-class="ph"
+              @confirm="submitLogin"
+            />
+          </view>
+
+          <view class="login-btn" :class="{ loading }" @click="submitLogin">
+            {{ loading ? '登录中...' : '登 录' }}
+          </view>
+
+          <view class="hint">
+            演示账号：admin / 123456（管理员）、zhangsan / 123456（学生）
+            <text class="student-entry" @click="goPublish">不登录，直接去发布 →</text>
+          </view>
+        </template>
+
+        <!-- 注册 -->
+        <template v-else>
+          <view class="form-title">注册学生账号</view>
+          <view class="form-sub">注册成功后自动登录，可直接发布失物 / 拾物</view>
+
+          <view class="field">
+            <text class="field-icon">👤</text>
+            <input v-model="regForm.username" class="field-input" placeholder="账号（3~20 位字母/数字/下划线）" placeholder-class="ph" />
+          </view>
+
+          <view class="field">
+            <text class="field-icon">🙂</text>
+            <input v-model="regForm.nickname" class="field-input" placeholder="昵称（如：张同学）" placeholder-class="ph" />
+          </view>
+
+          <view class="field">
+            <text class="field-icon">📱</text>
+            <input v-model="regForm.phone" class="field-input" placeholder="手机号（选填）" placeholder-class="ph" />
+          </view>
+
+          <view class="field">
+            <text class="field-icon">🔒</text>
+            <input v-model="regForm.password" class="field-input" password placeholder="密码（至少 6 位）" placeholder-class="ph" />
+          </view>
+
+          <view class="field">
+            <text class="field-icon">🔒</text>
+            <input
+              v-model="regForm.confirm"
+              class="field-input"
+              password
+              placeholder="确认密码"
+              placeholder-class="ph"
+              @confirm="submitRegister"
+            />
+          </view>
+
+          <view class="login-btn" :class="{ loading }" @click="submitRegister">
+            {{ loading ? '注册中...' : '注 册' }}
+          </view>
+
+          <view class="hint">
+            账号将作为登录凭证，请牢记
+            <text class="student-entry" @click="switchMode('login')">已有账号？去登录 →</text>
+          </view>
+        </template>
       </view>
     </view>
   </view>
 </template>
 
 <script>
-import { auth } from '@/utils/request.js'
+import { api, auth } from '@/utils/request.js'
 
 export default {
   data() {
     return {
-      username: 'admin',
-      password: '123456',
-      loading: false
+      mode: 'login',
+      loading: false,
+      loginForm: { username: 'admin', password: '123456' },
+      regForm: { username: '', nickname: '', phone: '', password: '', confirm: '' }
     }
   },
-  onLoad() {
-    if (auth.token) {
-      uni.redirectTo({ url: '/pages/admin/admin' })
+  onLoad(options) {
+    if (options && options.mode === 'register') {
+      this.mode = 'register'
+    }
+    if (auth.token && auth.user) {
+      uni.reLaunch({ url: auth.homePage() })
     }
   },
   methods: {
-    submit() {
-      if (this.loading) return
-      if (!this.username || !this.password) {
-        uni.showToast({ title: '请输入用户名和密码', icon: 'none' })
-        return
+    switchMode(mode) {
+      this.mode = mode
+      if (mode === 'login') {
+        this.loginForm.username = this.loginForm.username || ''
       }
-      if (this.username !== 'admin' || this.password !== '123456') {
-        uni.showToast({ title: '用户名或密码错误', icon: 'none' })
+    },
+    validateLogin() {
+      if (!this.loginForm.username.trim()) return '请输入账号'
+      if (!this.loginForm.password) return '请输入密码'
+      return ''
+    },
+    validateRegister() {
+      const f = this.regForm
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(f.username.trim())) return '账号需为 3~20 位字母、数字或下划线'
+      if (!f.nickname.trim()) return '请输入昵称'
+      if (f.password.length < 6) return '密码至少 6 位'
+      if (f.password !== f.confirm) return '两次密码不一致'
+      return ''
+    },
+    async submitLogin() {
+      if (this.loading) return
+      const err = this.validateLogin()
+      if (err) {
+        uni.showToast({ title: err, icon: 'none' })
         return
       }
       this.loading = true
-      setTimeout(() => {
-        auth.login()
-        this.loading = false
+      try {
+        const data = await api.login({
+          username: this.loginForm.username.trim(),
+          password: this.loginForm.password
+        })
+        auth.login(data.token, data.user)
         uni.showToast({ title: '登录成功', icon: 'success' })
-        uni.redirectTo({ url: '/pages/admin/admin' })
-      }, 300)
+        setTimeout(() => uni.reLaunch({ url: auth.homePage() }), 400)
+      } catch (e) {
+        /* 已统一提示 */
+      } finally {
+        this.loading = false
+      }
+    },
+    async submitRegister() {
+      if (this.loading) return
+      const err = this.validateRegister()
+      if (err) {
+        uni.showToast({ title: err, icon: 'none' })
+        return
+      }
+      this.loading = true
+      try {
+        await api.register({
+          username: this.regForm.username.trim(),
+          password: this.regForm.password,
+          nickname: this.regForm.nickname.trim(),
+          phone: this.regForm.phone.trim()
+        })
+        const data = await api.login({
+          username: this.regForm.username.trim(),
+          password: this.regForm.password
+        })
+        auth.login(data.token, data.user)
+        uni.showToast({ title: '注册成功', icon: 'success' })
+        setTimeout(() => uni.reLaunch({ url: auth.homePage() }), 500)
+      } catch (e) {
+        /* 已统一提示 */
+      } finally {
+        this.loading = false
+      }
+    },
+    goPublish() {
+      uni.navigateTo({ url: '/pages/publish/publish' })
     }
   }
 }
@@ -94,8 +210,8 @@ export default {
 
 .login-card {
   display: flex;
-  width: 860px;
-  min-height: 460px;
+  width: 880px;
+  min-height: 540px;
   background: #ffffff;
   border-radius: 16px;
   overflow: hidden;
@@ -149,26 +265,48 @@ export default {
 
 .login-right {
   flex: 1;
-  padding: 56px 48px;
+  padding: 40px 48px;
+}
+
+/* 登录 / 注册 切换 */
+.tabs {
+  display: flex;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #eef1f7;
+}
+.tab {
+  flex: 1;
+  padding: 10px 0 12px;
+  text-align: center;
+  font-size: 15px;
+  color: #8b93a7;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.18s;
+}
+.tab.on {
+  font-weight: 600;
+  color: #2f6fed;
+  border-bottom-color: #2f6fed;
 }
 
 .form-title {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 600;
   color: #1f2430;
 }
 
 .form-sub {
-  margin: 8px 0 30px;
-  font-size: 13px;
+  margin: 8px 0 22px;
+  font-size: 12px;
   color: #8b93a7;
 }
 
 .field {
   display: flex;
   align-items: center;
-  height: 48px;
-  margin-bottom: 18px;
+  height: 46px;
+  margin-bottom: 14px;
   padding: 0 14px;
   background: #f7f9fc;
   border: 1px solid #e6eaf3;
@@ -196,8 +334,8 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 48px;
-  margin-top: 6px;
+  height: 46px;
+  margin-top: 8px;
   font-size: 15px;
   letter-spacing: 2px;
   color: #ffffff;
@@ -211,9 +349,19 @@ export default {
 }
 
 .hint {
-  margin-top: 18px;
+  margin-top: 16px;
   font-size: 12px;
+  line-height: 1.8;
   color: #aab1c0;
   text-align: center;
+}
+.student-entry {
+  display: block;
+  font-size: 13px;
+  color: #2f6fed;
+  cursor: pointer;
+}
+.student-entry:hover {
+  text-decoration: underline;
 }
 </style>

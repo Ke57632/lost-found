@@ -4,7 +4,7 @@
       <input
         v-model="query.keyword"
         class="search"
-        placeholder="搜索昵称 / openid"
+        placeholder="搜索昵称 / 账号"
         placeholder-class="ph"
         @confirm="reload"
       />
@@ -17,7 +17,7 @@
       <view class="tr th">
         <view class="td w-id">ID</view>
         <view class="td w-name">昵称</view>
-        <view class="td flex1">openid</view>
+        <view class="td flex1">账号</view>
         <view class="td w-role">角色</view>
         <view class="td w-phone">手机号</view>
         <view class="td w-time">注册时间</view>
@@ -26,7 +26,7 @@
       <view v-for="row in rows" :key="row.id" class="tr">
         <view class="td w-id">{{ row.id }}</view>
         <view class="td w-name">{{ row.nickname }}</view>
-        <view class="td flex1 ellipsis">{{ row.openid }}</view>
+        <view class="td flex1 ellipsis">{{ row.username || row.openid || '-' }}</view>
         <view class="td w-role">
           <text :class="['tag', row.role === 1 ? 'tag-admin' : 'tag-user']">
             {{ row.role === 1 ? '管理员' : '普通用户' }}

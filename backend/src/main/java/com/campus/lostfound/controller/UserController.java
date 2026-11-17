@@ -2,45 +2,70 @@ package com.campus.lostfound.controller;
 
 import com.campus.lostfound.common.BusinessException;
 import com.campus.lostfound.common.Result;
+import com.campus.lostfound.dto.LoginDTO;
+import com.campus.lostfound.dto.LoginVO;
+import com.campus.lostfound.dto.RegisterDTO;
 import com.campus.lostfound.entity.User;
 import com.campus.lostfound.repository.UserRepository;
+import com.campus.lostfound.service.TokenService;
+import com.campus.lostfound.utils.PasswordUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
-import java.util.Random;
 
-@Tag(name = "用户", description = "演示账号登录（不依赖微信）")
+@Tag(name = "用户", description = "注册 / 登录 / 个人信息")
 @RestController
 @RequestMapping("/api/user")
 @RequiredArgsConstructor
 public class UserController {
 
     private final UserRepository userRepo;
-    private final Random random = new Random();
+    private final TokenService tokenService;
 
-    /**
-     * 演示登录：前端生成一个 openid 并持久化，首次登录自动建号。
-     * 真实环境应改为 wx.login -> code2session 换 openid。
-     */
-    @Operation(summary = "演示账号登录")
-    @PostMapping("/login")
-    public Result<User> login(@RequestBody Map<String, String> body) {
-        String openid = body.get("openid");
-        if (openid == null || openid.isBlank()) {
-            throw new BusinessException("openid 不能为空");
+    @Operation(summary = "注册（学生账号）")
+    @PostMapping("/register")
+    public Result<User> register(@RequestBody @Valid RegisterDTO dto) {
+        String username = dto.getUsername().trim();
+        if (userRepo.existsByUsername(username)) {
+            throw new BusinessException("账号已被注册，请换一个");
         }
-        User user = userRepo.findByOpenid(openid)
-                .orElseGet(() -> {
-                    User u = new User();
-                    u.setOpenid(openid);
-                    u.setNickname("同学" + (1000 + random.nextInt(9000)));
-                    u.setRole(0);
-                    return userRepo.save(u);
-                });
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(PasswordUtils.encode(dto.getPassword()));
+        user.setNickname(dto.getNickname().trim());
+        user.setPhone(dto.getPhone());
+        user.setRole(0);
+        return Result.ok(userRepo.save(user));
+    }
+
+    @Operation(summary = "账号密码登录")
+    @PostMapping("/login")
+    public Result<LoginVO> login(@RequestBody @Valid LoginDTO dto) {
+        User user = userRepo.findByUsername(dto.getUsername().trim())
+                .orElseThrow(() -> new BusinessException("账号或密码错误"));
+        if (!PasswordUtils.matches(dto.getPassword(), user.getPassword())) {
+            throw new BusinessException("账号或密码错误");
+        }
+        return Result.ok(new LoginVO(tokenService.issue(user.getId()), user));
+    }
+
+    @Operation(summary = "当前登录用户")
+    @GetMapping("/me")
+    public Result<User> me(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        User user = userRepo.findById(requireUserId(authorization))
+                .orElseThrow(() -> new BusinessException(401, "登录已过期，请重新登录"));
         return Result.ok(user);
+    }
+
+    @Operation(summary = "退出登录")
+    @PostMapping("/logout")
+    public Result<Void> logout(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        tokenService.revoke(extractToken(authorization));
+        return Result.ok();
     }
 
     @Operation(summary = "用户信息")
@@ -62,5 +87,21 @@ public class UserController {
                 .orElseThrow(() -> new BusinessException(404, "用户不存在"));
         user.setNickname(nickname.trim());
         return Result.ok(userRepo.save(user));
+    }
+
+    private Long requireUserId(String authorization) {
+        Long userId = tokenService.resolve(extractToken(authorization));
+        if (userId == null) {
+            throw new BusinessException(401, "登录已过期，请重新登录");
+        }
+        return userId;
+    }
+
+    private String extractToken(String authorization) {
+        if (authorization == null || authorization.isBlank()) {
+            return null;
+        }
+        String token = authorization.trim();
+        return token.startsWith("Bearer ") ? token.substring(7).trim() : token;
     }
 }

@@ -7,6 +7,7 @@ import com.campus.lostfound.dto.TrendVO;
 import com.campus.lostfound.entity.ItemFound;
 import com.campus.lostfound.entity.ItemLost;
 import com.campus.lostfound.entity.MatchRecord;
+import com.campus.lostfound.repository.ClaimRecordRepository;
 import com.campus.lostfound.repository.ItemFoundRepository;
 import com.campus.lostfound.repository.ItemLostRepository;
 import com.campus.lostfound.repository.MatchRecordRepository;
@@ -38,6 +39,7 @@ public class DashboardServiceImpl implements DashboardService {
     private final ItemLostRepository lostRepo;
     private final ItemFoundRepository foundRepo;
     private final MatchRecordRepository matchRepo;
+    private final ClaimRecordRepository claimRepo;
     private final StringRedisTemplate redis;
     private final ObjectMapper mapper;
 
@@ -81,6 +83,8 @@ public class DashboardServiceImpl implements DashboardService {
                 + foundRepo.countByCreateTimeAfter(LocalDate.now().atStartOfDay()));
         vo.setPendingLost(lostRepo.countByStatus(0));
         vo.setPendingFound(foundRepo.countByStatus(0));
+        Double avg = claimRepo.avgRecoveryHours();
+        vo.setAvgRecoveryHours(avg == null ? 0 : Math.round(avg * 10.0) / 10.0);
         return vo;
     }
 

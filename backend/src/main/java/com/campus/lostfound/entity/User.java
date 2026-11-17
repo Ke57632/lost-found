@@ -1,6 +1,7 @@
 package com.campus.lostfound.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -14,6 +15,14 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** 登录账号（管理员 / 学生通用） */
+    @Column(unique = true)
+    private String username;
+
+    /** PBKDF2 密码哈希，不返回给前端 */
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String password;
 
     /** 微信 openid 或演示账号标识 */
     @Column(unique = true)

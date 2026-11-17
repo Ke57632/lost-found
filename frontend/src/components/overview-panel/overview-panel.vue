@@ -21,6 +21,11 @@
         <view class="kpi-value">{{ overview.successRate }}%</view>
         <view class="kpi-foot">今日新增 {{ overview.todayNew }} 条信息</view>
       </view>
+      <view class="kpi-card" style="--accent: #ef4444">
+        <view class="kpi-label">平均找回时长</view>
+        <view class="kpi-value">{{ overview.avgRecoveryHours }}h</view>
+        <view class="kpi-foot">按已核销认领统计</view>
+      </view>
     </view>
 
     <view class="chart-row">
@@ -102,7 +107,8 @@ export default {
         successRate: 0,
         todayNew: 0,
         pendingLost: 0,
-        pendingFound: 0
+        pendingFound: 0,
+        avgRecoveryHours: 0
       },
       trend: [],
       category: [],

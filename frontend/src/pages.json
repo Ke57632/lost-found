@@ -20,6 +20,20 @@
         "navigationBarTitleText": "后台管理",
         "navigationStyle": "custom"
       }
+    },
+    {
+      "path": "pages/publish/publish",
+      "style": {
+        "navigationBarTitleText": "发布失物/拾物",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/my/my",
+      "style": {
+        "navigationBarTitleText": "个人中心",
+        "navigationStyle": "custom"
+      }
     }
   ],
   "globalStyle": {

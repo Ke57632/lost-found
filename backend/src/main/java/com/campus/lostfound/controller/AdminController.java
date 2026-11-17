@@ -2,13 +2,18 @@ package com.campus.lostfound.controller;
 
 import com.campus.lostfound.common.PageResult;
 import com.campus.lostfound.common.Result;
+import com.campus.lostfound.dto.ClaimAuditDTO;
+import com.campus.lostfound.dto.ClaimVO;
+import com.campus.lostfound.dto.ClaimVerifyDTO;
 import com.campus.lostfound.dto.RecentMatchVO;
 import com.campus.lostfound.entity.ItemFound;
 import com.campus.lostfound.entity.ItemLost;
 import com.campus.lostfound.entity.User;
 import com.campus.lostfound.service.AdminService;
+import com.campus.lostfound.service.ClaimService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,6 +33,7 @@ import java.util.Map;
 public class AdminController {
 
     private final AdminService adminService;
+    private final ClaimService claimService;
 
     @Operation(summary = "失物分页（后台）")
     @GetMapping("/lost")
@@ -85,5 +91,29 @@ public class AdminController {
                                              @RequestParam(defaultValue = "10") int size,
                                              @RequestParam(required = false) String keyword) {
         return Result.ok(adminService.pageUser(page, size, keyword));
+    }
+
+    // ==================== 认领审批 ====================
+
+    @Operation(summary = "认领记录分页（后台）")
+    @GetMapping("/claim")
+    public Result<PageResult<ClaimVO>> pageClaim(@RequestParam(defaultValue = "0") int page,
+                                                 @RequestParam(defaultValue = "10") int size,
+                                                 @RequestParam(required = false) Integer status) {
+        return Result.ok(claimService.pageForAdmin(page, size, status));
+    }
+
+    @Operation(summary = "管理员审核认领")
+    @PutMapping("/claim/{id}/audit")
+    public Result<ClaimVO> auditClaim(@PathVariable Long id,
+                                      @RequestBody @Valid ClaimAuditDTO dto) {
+        return Result.ok(claimService.audit(id, dto));
+    }
+
+    @Operation(summary = "管理员核销认领")
+    @PutMapping("/claim/{id}/verify")
+    public Result<ClaimVO> verifyClaim(@PathVariable Long id,
+                                       @RequestBody @Valid ClaimVerifyDTO dto) {
+        return Result.ok(claimService.verify(id, dto));
     }
 }

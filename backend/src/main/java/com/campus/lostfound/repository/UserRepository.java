@@ -15,11 +15,16 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByOpenid(String openid);
 
-    /** 后台管理：昵称 / openid 模糊搜索 */
+    Optional<User> findByUsername(String username);
+
+    boolean existsByUsername(String username);
+
+    /** 后台管理：昵称 / 账号 / openid 模糊搜索 */
     @Query("""
             SELECT u FROM User u
             WHERE (:keyword IS NULL
                    OR u.nickname LIKE CONCAT('%', :keyword, '%')
+                   OR u.username LIKE CONCAT('%', :keyword, '%')
                    OR u.openid LIKE CONCAT('%', :keyword, '%'))
             """)
     Page<User> search(@Param("keyword") String keyword, Pageable pageable);

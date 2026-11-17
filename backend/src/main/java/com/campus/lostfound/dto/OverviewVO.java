@@ -28,4 +28,7 @@ public class OverviewVO {
 
     /** 待认领拾物 */
     private long pendingFound;
+
+    /** 平均找回时长（小时，已核销认领的均值） */
+    private double avgRecoveryHours;
 }

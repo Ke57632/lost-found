@@ -9,6 +9,7 @@ import com.campus.lostfound.repository.ItemLostRepository;
 import com.campus.lostfound.repository.MatchRecordRepository;
 import com.campus.lostfound.service.DashboardService;
 import com.campus.lostfound.service.MatchService;
+import com.campus.lostfound.service.NotificationService;
 import com.campus.lostfound.utils.AiMatchUtils;
 import com.campus.lostfound.utils.RuleMatchScorer;
 import lombok.RequiredArgsConstructor;
@@ -18,9 +19,11 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -45,6 +48,7 @@ public class MatchServiceImpl implements MatchService {
     private final AiMatchUtils aiMatchUtils;
     private final RuleMatchScorer ruleMatchScorer;
     private final AiProperties props;
+    private final NotificationService notificationService;
 
     // ==================== 失物 → 拾物 ====================
 
@@ -92,11 +96,16 @@ public class MatchServiceImpl implements MatchService {
             matchType = 2;
         }
 
-        int inserted = saveMatches(lost.getId(), candidates.stream().map(ItemFound::getId).collect(Collectors.toSet()),
+        List<ScoredCandidate> inserted = saveMatches(lost.getId(),
+                candidates.stream().map(ItemFound::getId).collect(Collectors.toSet()),
                 scored, matchType, start);
+
+        if (!inserted.isEmpty()) {
+            notifyLostSide(lost, candidates, inserted);
+        }
         log.info("失物匹配完成 id={}, 类别={}, 候选={}, 方式={}, 新增记录={}",
-                lostId, category, candidates.size(), matchType == 1 ? "AI" : "规则", inserted);
-        return inserted;
+                lostId, category, candidates.size(), matchType == 1 ? "AI" : "规则", inserted.size());
+        return inserted.size();
     }
 
     // ==================== 拾物 → 失物 ====================
@@ -146,17 +155,20 @@ public class MatchServiceImpl implements MatchService {
         }
 
         Set<Long> validIds = candidates.stream().map(ItemLost::getId).collect(Collectors.toSet());
-        int inserted = 0;
+        List<ScoredCandidate> inserted = new ArrayList<>();
         int costMs = (int) (System.currentTimeMillis() - start);
         for (ScoredCandidate c : filter(scored, validIds)) {
-            inserted += matchRepo.insertIgnore(c.candidateId(), found.getId(), c.score(), c.reason(), matchType, costMs);
+            if (matchRepo.insertIgnore(c.candidateId(), found.getId(), c.score(), c.reason(), matchType, costMs) > 0) {
+                inserted.add(c);
+            }
         }
-        if (inserted > 0) {
+        if (!inserted.isEmpty()) {
             dashboardService.evictCache();
+            notifyFoundSide(found, candidates, inserted);
         }
         log.info("拾物匹配完成 id={}, 类别={}, 候选={}, 方式={}, 新增记录={}",
-                foundId, category, candidates.size(), matchType == 1 ? "AI" : "规则", inserted);
-        return inserted;
+                foundId, category, candidates.size(), matchType == 1 ? "AI" : "规则", inserted.size());
+        return inserted.size();
     }
 
     // ==================== 全量扫描 ====================
@@ -232,16 +244,75 @@ public class MatchServiceImpl implements MatchService {
                 .toList();
     }
 
-    private int saveMatches(Long lostId, Set<Long> validIds, List<ScoredCandidate> scored, int matchType, long start) {
-        int inserted = 0;
+    private List<ScoredCandidate> saveMatches(Long lostId, Set<Long> validIds,
+                                              List<ScoredCandidate> scored, int matchType, long start) {
+        List<ScoredCandidate> inserted = new ArrayList<>();
         int costMs = (int) (System.currentTimeMillis() - start);
         for (ScoredCandidate c : filter(scored, validIds)) {
-            inserted += matchRepo.insertIgnore(lostId, c.candidateId(), c.score(), c.reason(), matchType, costMs);
+            if (matchRepo.insertIgnore(lostId, c.candidateId(), c.score(), c.reason(), matchType, costMs) > 0) {
+                inserted.add(c);
+            }
         }
-        if (inserted > 0) {
+        if (!inserted.isEmpty()) {
             dashboardService.evictCache();
         }
         return inserted;
+    }
+
+    private void notifyLostSide(ItemLost lost, List<ItemFound> candidates, List<ScoredCandidate> inserted) {
+        Map<Long, ItemFound> byId = candidates.stream()
+                .collect(Collectors.toMap(ItemFound::getId, x -> x, (a, b) -> a));
+        String titles = inserted.stream()
+                .map(c -> titleOf(byId.get(c.candidateId())))
+                .distinct()
+                .limit(2)
+                .collect(Collectors.joining("》《", "《", "》"));
+        double top = inserted.stream().mapToDouble(ScoredCandidate::score).max().orElse(0);
+        notificationService.notify(lost.getUserId(), "match", "AI 为你找到疑似拾物",
+                "失物《" + lost.getTitle() + "》匹配到" + titles
+                        + "，最高相似度 " + Math.round(top * 100) + "%，请到「我的」页面查看并发起认领",
+                "lost", lost.getId());
+
+        for (ScoredCandidate c : inserted) {
+            ItemFound f = byId.get(c.candidateId());
+            if (f != null && !f.getUserId().equals(lost.getUserId())) {
+                notificationService.notify(f.getUserId(), "match", "你的拾物可能匹配到失主",
+                        "拾物《" + f.getTitle() + "》与失物《" + lost.getTitle() + "》相似度 "
+                                + Math.round(c.score() * 100) + "%，等待失主发起认领",
+                        "found", f.getId());
+            }
+        }
+    }
+
+    private void notifyFoundSide(ItemFound found, List<ItemLost> candidates, List<ScoredCandidate> inserted) {
+        Map<Long, ItemLost> byId = candidates.stream()
+                .collect(Collectors.toMap(ItemLost::getId, x -> x, (a, b) -> a));
+        String titles = inserted.stream()
+                .map(c -> titleOf(byId.get(c.candidateId())))
+                .distinct()
+                .limit(2)
+                .collect(Collectors.joining("》《", "《", "》"));
+        notificationService.notify(found.getUserId(), "match", "你的拾物已进入智能匹配",
+                "拾物《" + found.getTitle() + "》匹配到失物" + titles + "，失主发起认领后会通知你审核",
+                "found", found.getId());
+
+        for (ScoredCandidate c : inserted) {
+            ItemLost l = byId.get(c.candidateId());
+            if (l != null && !l.getUserId().equals(found.getUserId())) {
+                notificationService.notify(l.getUserId(), "match", "AI 为你找到疑似拾物",
+                        "失物《" + l.getTitle() + "》与拾物《" + found.getTitle() + "》相似度 "
+                                + Math.round(c.score() * 100) + "%，请到「我的」页面查看并发起认领",
+                        "lost", l.getId());
+            }
+        }
+    }
+
+    private String titleOf(ItemFound item) {
+        return item == null || item.getTitle() == null ? "物品" : item.getTitle();
+    }
+
+    private String titleOf(ItemLost item) {
+        return item == null || item.getTitle() == null ? "物品" : item.getTitle();
     }
 
     private String blankToOther(String category) {

@@ -1,8 +1,10 @@
 USE lost_and_found;
 
-INSERT INTO sys_user (id,openid,nickname,role) VALUES
-(1,'demo_001','张同学',0),(2,'demo_002','李同学',0),
-(3,'demo_003','王同学',0),(4,'demo_004','管理员',1);
+INSERT INTO sys_user (id,username,password,openid,nickname,role) VALUES
+(1,'zhangsan','pbkdf2$120000$UZwPQhBSytLJCoGlcAv8EQ==$CyipwrrS9uGtQ6W6oAOu3f5Vh/30v7gu76fFLaz5Opc=','demo_001','张同学',0),
+(2,'lisi','pbkdf2$120000$N+Z2L6C9+vBtoswFZXkV0A==$JxQsQPWam/x/yiNUuhIlnWX5vVjYLxeUN0pH6475PRg=','demo_002','李同学',0),
+(3,'wangwu','pbkdf2$120000$Tny76awIqhLDI7TYNQSHiA==$X6hBionCm8QPfS+qVAstB/FnLhm96+JeGqDU+CelYHU=','demo_003','王同学',0),
+(4,'admin','pbkdf2$120000$QOpYxbfnh1rdAP2favdpEw==$bQWvC+Ol4U8sZjchCYMzG4xKqjbgu383Briq5LfS3lU=','demo_004','管理员',1);
 
 -- 拾物（先入库，等失物来匹配）
 INSERT INTO item_found (user_id,title,category,description,location,found_time,contact,status) VALUES
@@ -32,3 +34,28 @@ INSERT INTO item_lost (user_id,title,category,description,location,lost_time,con
 -- 预置一条匹配记录（答辩兜底演示用）
 INSERT IGNORE INTO match_record (lost_id,found_id,ai_score,ai_reason,match_type,status)
 VALUES (1,1,0.95,'同为黑色雨伞，伞柄均有裂痕，地点均在图书馆三楼，时间相差不到12小时',1,1);
+
+-- 认领记录：覆盖「待审核 / 已通过 / 已核销」三种状态
+INSERT IGNORE INTO claim_record
+  (id,lost_id,found_id,claimant_id,keeper_id,claim_desc,status,audit_remark,verify_code,audit_time,complete_time,create_time)
+VALUES
+  (1,2,2,1,3,'校园卡姓名和学号都能对上，麻烦确认',1,NULL,'836521',DATE_SUB(NOW(),INTERVAL 2 DAY),NULL,DATE_SUB(NOW(),INTERVAL 3 DAY)),
+  (2,3,3,3,2,'白色 AirPods，右耳有划痕，盒子贴了卡通贴纸',3,'核销完成，物品已归还','412907',DATE_SUB(NOW(),INTERVAL 3 DAY),DATE_SUB(NOW(),INTERVAL 1 DAY),DATE_SUB(NOW(),INTERVAL 4 DAY)),
+  (3,5,5,2,3,'三把钥匙，蓝色小熊挂件',1,'已确认，请携带学生证到宿管处领取','654321',DATE_SUB(NOW(),INTERVAL 1 DAY),NULL,DATE_SUB(NOW(),INTERVAL 2 DAY));
+
+-- 与认领状态保持一致
+UPDATE item_lost  SET status=1 WHERE id=2;
+UPDATE item_found SET status=1 WHERE id=2;
+UPDATE item_lost  SET status=2 WHERE id=3;
+UPDATE item_found SET status=2 WHERE id=3;
+UPDATE item_lost  SET status=1 WHERE id=5;
+UPDATE item_found SET status=1 WHERE id=5;
+
+-- 站内消息演示数据
+INSERT INTO notification (user_id,type,title,content,biz_type,biz_id,is_read,create_time) VALUES
+(1,'match','AI 为你找到 1 条疑似拾物','失物《黑色雨伞》与拾物《黑色雨伞》相似度 95%，请前往「我的认领」查看','match',1,0,DATE_SUB(NOW(),INTERVAL 1 HOUR)),
+(2,'match','你的拾物可能匹配到失主','拾物《黑色雨伞》与失物《黑色雨伞》相似度 95%，等待失主发起认领','match',1,1,DATE_SUB(NOW(),INTERVAL 2 HOUR)),
+(3,'claim','收到新的认领申请','用户 张同学 申请认领你捡到的《校园一卡通》','claim',1,0,DATE_SUB(NOW(),INTERVAL 2 DAY)),
+(1,'audit','认领申请已通过','你对《校园一卡通》的认领申请已通过，核销码 836521，请与拾主线下核销','claim',1,0,DATE_SUB(NOW(),INTERVAL 2 DAY)),
+(2,'audit','认领已核销','《宿舍钥匙》已完成线下核销，感谢你的拾金不昧','claim',3,1,DATE_SUB(NOW(),INTERVAL 1 DAY));
+

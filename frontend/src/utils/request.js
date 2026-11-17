@@ -24,11 +24,15 @@ export function request(options) {
   }
 
   return new Promise((resolve, reject) => {
+    const token = uni.getStorageSync('lf_token')
+    const header = { 'Content-Type': 'application/json' }
+    if (token) header.Authorization = 'Bearer ' + token
+
     uni.request({
       url,
       method,
       data: method === 'GET' ? undefined : options.data,
-      header: { 'Content-Type': 'application/json' },
+      header,
       timeout: options.timeout || 15000,
       success(res) {
         const body = res.data
@@ -37,6 +41,10 @@ export function request(options) {
             resolve(body.data)
           } else {
             const msg = body.message || '请求失败'
+            if (body.code === 401) {
+              uni.removeStorageSync('lf_token')
+              uni.removeStorageSync('lf_user')
+            }
             if (options.silent !== true) uni.showToast({ title: msg, icon: 'none' })
             reject(new Error(msg))
           }
@@ -55,12 +63,30 @@ export function request(options) {
 }
 
 export const api = {
+  // 账号
+  login: (data) => request({ url: '/api/user/login', method: 'POST', data }),
+  register: (data) => request({ url: '/api/user/register', method: 'POST', data }),
+  me: () => request({ url: '/api/user/me' }),
+  logout: () => request({ url: '/api/user/logout', method: 'POST' }),
+
   // 大屏 / 概览
   overview: () => request({ url: '/api/dashboard/overview' }),
   trend: (days = 7) => request({ url: '/api/dashboard/trend', data: { days } }),
   category: () => request({ url: '/api/dashboard/category' }),
   location: (limit = 5) => request({ url: '/api/dashboard/location', data: { limit } }),
   recent: (limit = 10) => request({ url: '/api/dashboard/recent', data: { limit } }),
+
+  // 发布 / 我的发布（学生端）
+  publishLost: (data) => request({ url: '/api/item/lost', method: 'POST', data }),
+  publishFound: (data) => request({ url: '/api/item/found', method: 'POST', data }),
+  myLost: (userId) => request({ url: '/api/item/my/lost', data: { userId } }),
+  myFound: (userId) => request({ url: '/api/item/my/found', data: { userId } }),
+  lostDetail: (id) => request({ url: '/api/item/lost/' + id }),
+  foundDetail: (id) => request({ url: '/api/item/found/' + id }),
+
+  // 单条匹配查询（发布后轮询用）
+  matchByLost: (id) => request({ url: '/api/match/lost/' + id }),
+  matchByFound: (id) => request({ url: '/api/match/found/' + id }),
 
   // 失物
   lostList: (params) => request({ url: '/api/admin/lost', data: params }),
@@ -79,6 +105,28 @@ export const api = {
   updateMatchStatus: (id, status) =>
     request({ url: '/api/admin/match/' + id + '/status', method: 'PUT', data: { status } }),
 
+  // 认领（学生端）
+  applyClaim: (data) => request({ url: '/api/claim/apply', method: 'POST', data }),
+  myClaims: (userId) => request({ url: '/api/claim/my', data: { userId } }),
+  auditClaim: (id, data) => request({ url: '/api/claim/' + id + '/audit', method: 'PUT', data }),
+  verifyClaim: (id, data) => request({ url: '/api/claim/' + id + '/verify', method: 'PUT', data }),
+
+  // 认领（后台）
+  adminClaims: (params) => request({ url: '/api/admin/claim', data: params }),
+  adminAuditClaim: (id, data) =>
+    request({ url: '/api/admin/claim/' + id + '/audit', method: 'PUT', data }),
+  adminVerifyClaim: (id, data) =>
+    request({ url: '/api/admin/claim/' + id + '/verify', method: 'PUT', data }),
+
+  // 站内消息
+  notifications: (userId, params) =>
+    request({ url: '/api/notification', data: { userId, ...(params || {}) } }),
+  unreadCount: (userId) => request({ url: '/api/notification/unread', data: { userId } }),
+  readNotification: (id, userId) =>
+    request({ url: '/api/notification/' + id + '/read?userId=' + encodeURIComponent(userId), method: 'PUT' }),
+  readAllNotifications: (userId) =>
+    request({ url: '/api/notification/read-all?userId=' + encodeURIComponent(userId), method: 'PUT' }),
+
   // 用户
   userList: (params) => request({ url: '/api/admin/user', data: params })
 }
@@ -86,12 +134,33 @@ export const api = {
 /** 登录态（本地存储） */
 export const auth = {
   get token() {
-    return uni.getStorageSync('lf_admin_token') || ''
+    return uni.getStorageSync('lf_token') || ''
   },
-  login() {
-    uni.setStorageSync('lf_admin_token', String(Date.now()))
+  get user() {
+    try {
+      return JSON.parse(uni.getStorageSync('lf_user') || 'null')
+    } catch (e) {
+      return null
+    }
+  },
+  isAdmin() {
+    const u = this.user
+    return !!u && u.role === 1
+  },
+  homePage() {
+    return this.isAdmin() ? '/pages/admin/admin' : '/pages/publish/publish'
+  },
+  login(token, user) {
+    uni.setStorageSync('lf_token', token)
+    uni.setStorageSync('lf_user', JSON.stringify(user || null))
+    uni.removeStorageSync('lf_admin_token')
+  },
+  setUser(user) {
+    uni.setStorageSync('lf_user', JSON.stringify(user || null))
   },
   logout() {
+    uni.removeStorageSync('lf_token')
+    uni.removeStorageSync('lf_user')
     uni.removeStorageSync('lf_admin_token')
   }
 }
