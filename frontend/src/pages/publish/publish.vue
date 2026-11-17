@@ -7,6 +7,7 @@
         <text class="brand-tag">学生端</text>
       </view>
       <view class="nav">
+        <text class="nav-link" @click="goHome">首页</text>
         <text class="nav-link" @click="goMy">我的</text>
         <text class="nav-link" @click="goDashboard">数据大屏</text>
         <text class="nav-link" @click="goLogin">后台管理</text>
@@ -270,7 +271,10 @@ export default {
       return !!auth.token
     }
   },
-  onLoad() {
+  onLoad(options) {
+    if (options && (options.type === 'lost' || options.type === 'found')) {
+      this.type = options.type
+    }
     const user = auth.user
     if (user && user.role === 0) {
       this.userId = user.id
@@ -486,6 +490,9 @@ export default {
       } finally {
         this.claimingId = null
       }
+    },
+    goHome() {
+      uni.reLaunch({ url: '/pages/home/home' })
     },
     goMy() {
       uni.navigateTo({ url: '/pages/my/my' })

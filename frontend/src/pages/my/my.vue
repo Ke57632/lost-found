@@ -7,6 +7,7 @@
         <text class="brand-tag">个人中心</text>
       </view>
       <view class="nav">
+        <text class="nav-link" @click="goHome">首页</text>
         <text class="nav-link" @click="goPublish">去发布</text>
         <text class="nav-link" @click="goDashboard">数据大屏</text>
         <text v-if="isAdmin" class="nav-link" @click="goAdmin">后台管理</text>
@@ -309,6 +310,9 @@ export default {
       } catch (e) {
         /* 已统一提示 */
       }
+    },
+    goHome() {
+      uni.reLaunch({ url: '/pages/home/home' })
     },
     goPublish() {
       uni.navigateTo({ url: '/pages/publish/publish' })

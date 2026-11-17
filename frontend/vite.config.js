@@ -3,6 +3,7 @@ import uni from '@dcloudio/vite-plugin-uni'
 
 // 启动后打印所有页面地址，方便在 HBuilderX / 终端里直接点链接
 const PAGES = [
+  ['首页', '/#/pages/home/home'],
   ['数据大屏', '/#/pages/dashboard/dashboard'],
   ['学生发布', '/#/pages/publish/publish'],
   ['个人中心', '/#/pages/my/my'],

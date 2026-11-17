@@ -1,6 +1,13 @@
 {
   "pages": [
     {
+      "path": "pages/home/home",
+      "style": {
+        "navigationBarTitleText": "校园失物招领",
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/dashboard/dashboard",
       "style": {
         "navigationBarTitleText": "数据大屏",

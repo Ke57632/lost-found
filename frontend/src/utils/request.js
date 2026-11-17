@@ -84,6 +84,10 @@ export const api = {
   lostDetail: (id) => request({ url: '/api/item/lost/' + id }),
   foundDetail: (id) => request({ url: '/api/item/found/' + id }),
 
+  // 首页公开列表（只看待处理记录）
+  publicLost: (params) => request({ url: '/api/item/lost', data: params || {} }),
+  publicFound: (params) => request({ url: '/api/item/found', data: params || {} }),
+
   // 单条匹配查询（发布后轮询用）
   matchByLost: (id) => request({ url: '/api/match/lost/' + id }),
   matchByFound: (id) => request({ url: '/api/match/found/' + id }),
@@ -148,7 +152,7 @@ export const auth = {
     return !!u && u.role === 1
   },
   homePage() {
-    return this.isAdmin() ? '/pages/admin/admin' : '/pages/publish/publish'
+    return this.isAdmin() ? '/pages/admin/admin' : '/pages/home/home'
   },
   login(token, user) {
     uni.setStorageSync('lf_token', token)
