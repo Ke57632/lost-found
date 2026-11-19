@@ -2,7 +2,17 @@
  * uni-app 请求封装
  * 后端统一返回 { code, message, data }
  */
-export const BASE_URL = 'http://localhost:8080'
+function resolveBaseUrl() {
+  // #ifdef H5
+  if (typeof window !== 'undefined' && window.location && window.location.hostname) {
+    // 手机通过局域网 IP 访问时，接口也指向同一台电脑，避免 localhost 指向手机自身
+    return 'http://' + window.location.hostname + ':8080'
+  }
+  // #endif
+  return 'http://localhost:8080'
+}
+
+export const BASE_URL = resolveBaseUrl()
 
 function buildQuery(data) {
   if (!data) return ''

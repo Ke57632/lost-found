@@ -156,7 +156,7 @@
 
 <script>
 import * as echarts from 'echarts'
-import { api } from '@/utils/request.js'
+import { api, BASE_URL } from '@/utils/request.js'
 
 export default {
   data() {
@@ -429,7 +429,7 @@ export default {
       if (r.status === 'fulfilled') this.recent = r.value || []
 
       if (failed) {
-        this.error = '部分数据加载失败：请确认后端服务（http://localhost:8080）已启动'
+        this.error = '部分数据加载失败：请确认后端服务（' + BASE_URL + '）已启动'
         this.statusText = '连接异常'
       } else {
         this.error = ''
