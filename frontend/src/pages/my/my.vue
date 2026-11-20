@@ -551,6 +551,7 @@ export default {
   font-size: 13px; color: #1f2430;
   background: #f8fafd; border: 1px solid #e6eaf3; border-radius: 8px;
 }
+.input { height: 42px; }
 .textarea { height: 74px; line-height: 1.6; }
 .hint { margin-top: 10px; font-size: 12px; line-height: 1.6; color: #8b93a7; }
 .dialog-foot { display: flex; justify-content: flex-end; padding: 14px 20px; background: #fafbfd; border-top: 1px solid #eef1f7; }

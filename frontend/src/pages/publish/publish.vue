@@ -673,6 +673,11 @@ export default {
   border: 1px solid #e6eaf3;
   border-radius: 8px;
 }
+
+/* uni-app H5 的 uni-input 默认高度为 1.4em，叠加 padding 后内容区会被压成 0，需显式给输入框高度 */
+.input {
+  height: 46px;
+}
 .input:focus,
 .textarea:focus { border-color: #7ea9f5; background: #ffffff; }
 .textarea { height: 96px; line-height: 1.6; }
