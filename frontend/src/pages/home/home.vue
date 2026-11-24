@@ -703,6 +703,7 @@ export default {
   max-width: 1080px;
   margin: 0 auto;
   padding: 42px 20px 40px;
+  text-align: center;
 }
 .hero-title {
   font-size: 30px;
@@ -719,7 +720,7 @@ export default {
   display: flex; align-items: center;
   max-width: 680px;
   height: 52px;
-  margin-top: 24px;
+  margin: 24px auto 0;
   padding: 0 6px 0 18px;
   background: rgba(255, 255, 255, 0.96);
   border-radius: 26px;
