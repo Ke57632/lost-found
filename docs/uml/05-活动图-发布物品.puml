@@ -1,0 +1,46 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam activityFontSize 14
+skinparam activityDiamondFontSize 14
+skinparam activityBackgroundColor #F7FAFF
+skinparam activityBorderColor #2F6FED
+skinparam arrowColor #2F6FED
+title 发布失物 / 拾物 - 活动图
+
+start
+
+:进入发布页;
+if (是否已登录?) then (否)
+  :跳转登录页;
+  :登录成功;
+endif
+
+:选择发布类型\n失物 / 拾物;
+:填写名称、类别、地点、描述、联系方式;
+:上传物品照片（可选）;
+if (必填项是否完整?) then (否)
+  :提示补全信息;
+  stop
+endif
+
+:提交发布;
+:保存物品记录\nstatus = 待匹配 / 待认领;
+
+fork
+  :返回发布成功;
+fork again
+  :异步触发 AI 语义匹配;
+  if (AI 服务是否可用?) then (是)
+    :调用 DeepSeek\n语义匹配;
+  else (否)
+    :规则匹配兜底;
+  endif
+  :保存匹配记录;
+  :向失主发送站内消息;
+end fork
+
+stop
+
+@enduml

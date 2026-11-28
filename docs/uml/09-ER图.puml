@@ -1,0 +1,115 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam linetype ortho
+skinparam entityFontSize 14
+skinparam entityAttributeFontSize 12
+hide circle
+title 校园失物招领智能匹配系统 - 数据库 ER 图
+
+entity "sys_user" as sys_user {
+  * id : bigint <<PK>>
+  --
+  username : varchar <<UK>>
+  password : varchar
+  openid : varchar
+  role : int
+  nickname : varchar
+  avatar : varchar
+  phone : varchar
+  create_time : datetime
+}
+
+entity "item_lost" as item_lost {
+  * id : bigint <<PK>>
+  --
+  * user_id : bigint <<FK>>
+  title : varchar
+  category : varchar
+  description : text
+  location : varchar
+  lost_time : datetime
+  image_url : varchar
+  contact : varchar
+  status : int
+  create_time : datetime
+  update_time : datetime
+}
+
+entity "item_found" as item_found {
+  * id : bigint <<PK>>
+  --
+  * user_id : bigint <<FK>>
+  title : varchar
+  category : varchar
+  description : text
+  location : varchar
+  found_time : datetime
+  image_url : varchar
+  contact : varchar
+  status : int
+  create_time : datetime
+  update_time : datetime
+}
+
+entity "match_record" as match_record {
+  * id : bigint <<PK>>
+  --
+  * lost_id : bigint <<FK>>
+  * found_id : bigint <<FK>>
+  ai_score : decimal
+  ai_reason : text
+  match_type : int
+  status : int
+  cost_ms : int
+  create_time : datetime
+}
+
+entity "claim_record" as claim_record {
+  * id : bigint <<PK>>
+  --
+  * lost_id : bigint <<FK>>
+  * found_id : bigint <<FK>>
+  * claimant_id : bigint <<FK>>
+  * keeper_id : bigint <<FK>>
+  claim_desc : text
+  status : int
+  audit_remark : varchar
+  verify_code : varchar
+  audit_time : datetime
+  complete_time : datetime
+  create_time : datetime
+  update_time : datetime
+}
+
+entity "notification" as notification {
+  * id : bigint <<PK>>
+  --
+  * user_id : bigint <<FK>>
+  type : varchar
+  title : varchar
+  content : text
+  biz_type : varchar
+  biz_id : bigint
+  is_read : int
+  create_time : datetime
+}
+
+sys_user ||--o{ item_lost
+sys_user ||--o{ item_found
+item_lost ||--o{ match_record
+item_found ||--o{ match_record
+item_lost ||--o{ claim_record
+item_found ||--o{ claim_record
+sys_user ||--o{ claim_record : 失主
+sys_user ||--o{ claim_record : 拾主
+sys_user ||--o{ notification
+
+note bottom of claim_record
+  表间以逻辑外键关联，代码通过
+  lostId / foundId / userId 等字段维护关系。
+end note
+
+@enduml

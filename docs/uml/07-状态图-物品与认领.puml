@@ -1,0 +1,51 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam stateFontSize 14
+skinparam stateBackgroundColor #F7FAFF
+skinparam stateBorderColor #2F6FED
+skinparam arrowColor #2F6FED
+title 物品与认领状态 - 状态图
+
+state "失物 / 拾物状态" as ItemState {
+  state "待匹配 / 待认领" as Pending
+  state "已匹配" as Matched
+  state "已归还" as Returned
+  state "已关闭" as Closed
+
+  [*] --> Pending : 发布
+  Pending --> Matched : 认领审核通过
+  Pending --> Closed : 管理员关闭
+  Matched --> Returned : 核销完成
+  Matched --> Closed : 管理员关闭
+  Returned --> [*]
+  Closed --> [*]
+}
+
+state "认领记录状态" as ClaimState {
+  state "待审核" as ClaimPending
+  state "已通过" as Approved
+  state "已驳回" as Rejected
+  state "已完成" as Completed
+
+  [*] --> ClaimPending : 提交认领申请
+  ClaimPending --> Approved : 审核通过
+  ClaimPending --> Rejected : 审核驳回
+  Rejected --> ClaimPending : 重新申请
+  Approved --> Completed : 输入正确核销码
+  Completed --> [*]
+  Rejected --> [*]
+}
+
+note bottom of ItemState
+  status：0 = 待匹配 / 待认领，
+  1 = 已匹配，2 = 已归还，3 = 已关闭。
+end note
+
+note bottom of ClaimState
+  status：0 = 待审核，1 = 已通过，
+  2 = 已驳回，3 = 已完成。
+end note
+
+@enduml

@@ -1,0 +1,125 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam classFontSize 14
+skinparam classAttributeFontSize 12
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F7FAFF
+skinparam classBorderColor #2F6FED
+skinparam nodesep 45
+skinparam ranksep 55
+top to bottom direction
+
+title 校园失物招领智能匹配系统 - 领域类图
+
+package "用户与物品" {
+  class User {
+    - Long id
+    - String username
+    - String password
+    - String openid
+    - Integer role
+    - String nickname
+    - String avatar
+    - String phone
+    - LocalDateTime createTime
+  }
+
+  class ItemLost {
+    - Long id
+    - Long userId
+    - String title
+    - String category
+    - String description
+    - String location
+    - LocalDateTime lostTime
+    - String imageUrl
+    - String contact
+    - Integer status
+    - LocalDateTime createTime
+    - LocalDateTime updateTime
+  }
+
+  class ItemFound {
+    - Long id
+    - Long userId
+    - String title
+    - String category
+    - String description
+    - String location
+    - LocalDateTime foundTime
+    - String imageUrl
+    - String contact
+    - Integer status
+    - LocalDateTime createTime
+    - LocalDateTime updateTime
+  }
+}
+
+package "匹配与认领" {
+  class MatchRecord {
+    - Long id
+    - Long lostId
+    - Long foundId
+    - BigDecimal aiScore
+    - String aiReason
+    - Integer matchType
+    - Integer status
+    - Integer costMs
+    - LocalDateTime createTime
+  }
+
+  class ClaimRecord {
+    - Long id
+    - Long lostId
+    - Long foundId
+    - Long claimantId
+    - Long keeperId
+    - String claimDesc
+    - Integer status
+    - String auditRemark
+    - String verifyCode
+    - LocalDateTime auditTime
+    - LocalDateTime completeTime
+    - LocalDateTime createTime
+    - LocalDateTime updateTime
+  }
+}
+
+package "消息" {
+  class Notification {
+    - Long id
+    - Long userId
+    - String type
+    - String title
+    - String content
+    - String bizType
+    - Long bizId
+    - Integer isRead
+    - LocalDateTime createTime
+  }
+}
+
+User "1" -- "0..*" ItemLost : 发布
+User "1" -- "0..*" ItemFound : 发布
+ItemLost "1" -- "0..*" MatchRecord : 失物侧
+ItemFound "1" -- "0..*" MatchRecord : 拾物侧
+ItemLost "1" -- "0..*" ClaimRecord : 对应失物
+ItemFound "1" -- "0..*" ClaimRecord : 对应拾物
+User "1" -- "0..*" ClaimRecord : 作为失主
+User "1" -- "0..*" ClaimRecord : 作为拾主
+User "1" -- "0..*" Notification : 接收
+
+note bottom of ClaimRecord
+  claimantId 关联失主，keeperId 关联拾主；
+  代码中通过外键字段关联，未使用 JPA 双向关联。
+end note
+
+note bottom of MatchRecord
+  matchType：1 = AI 语义匹配，2 = 规则兜底；
+  aiScore 取值范围 0.00 ~ 1.00。
+end note
+
+@enduml

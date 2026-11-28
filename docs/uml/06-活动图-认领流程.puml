@@ -1,0 +1,60 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam activityFontSize 14
+skinparam activityDiamondFontSize 14
+skinparam activityBackgroundColor #F7FAFF
+skinparam activityBorderColor #2F6FED
+skinparam arrowColor #2F6FED
+title 认领申请与核销 - 活动图
+
+start
+
+:失主查看 AI 匹配结果;
+:选择拾物并发起认领;
+
+if (是否为失物发布者本人?) then (否)
+  :拒绝申请;
+  stop
+endif
+
+if (物品状态是否可认领?) then (否)
+  :提示物品已归还或已关闭;
+  stop
+endif
+
+if (是否已存在有效申请?) then (是)
+  :提示请勿重复提交;
+  stop
+endif
+
+:保存认领记录\nstatus = 待审核;
+:发送站内消息通知拾主 / 管理员;
+:拾主或管理员审核认领;
+
+if (审核是否通过?) then (否)
+  :记录驳回原因;
+  :通知失主审核结果;
+  stop
+endif
+
+:生成 6 位核销码;
+:失物与拾物状态改为已匹配;
+:通知失主核销码与领取提示;
+:线下核对物品并完成交接;
+:拾主或管理员输入核销码;
+
+if (核销码是否正确?) then (否)
+  :提示核销码错误，可重新核销;
+  stop
+endif
+
+:认领记录状态改为已完成;
+:失物与拾物状态改为已归还;
+:通知失主与拾主;
+:清理数据大屏缓存;
+
+stop
+
+@enduml

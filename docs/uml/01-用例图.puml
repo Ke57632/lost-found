@@ -1,0 +1,72 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam actorFontSize 14
+skinparam usecaseFontSize 14
+skinparam packageStyle rectangle
+skinparam usecaseBackgroundColor #F7FAFF
+skinparam usecaseBorderColor #2F6FED
+skinparam actorBackgroundColor #EAF2FF
+skinparam actorBorderColor #2F6FED
+left to right direction
+
+title 校园失物招领智能匹配系统 - 用例图
+
+actor "学生用户" as Student
+actor "管理员" as Admin
+actor "DeepSeek\n大模型服务" as AI <<external>>
+
+rectangle "校园失物招领智能匹配系统" {
+  usecase "注册 / 登录" as UC01
+  usecase "浏览失物 / 拾物" as UC02
+  usecase "发布失物" as UC03
+  usecase "发布拾物" as UC04
+  usecase "搜索 / 筛选" as UC05
+  usecase "AI 自然语言找物" as UC06
+  usecase "查看 AI 匹配结果" as UC07
+  usecase "发起认领申请" as UC08
+  usecase "个人中心 / 我的记录" as UC09
+  usecase "站内消息" as UC10
+  usecase "数据大屏" as UC11
+  usecase "后台登录" as UC12
+  usecase "失物 / 拾物管理" as UC13
+  usecase "匹配记录管理" as UC14
+  usecase "认领审核" as UC15
+  usecase "核销归还" as UC16
+  usecase "用户管理" as UC17
+  usecase "语义匹配分析" as UC18
+}
+
+Student --> UC01
+Student --> UC02
+Student --> UC03
+Student --> UC04
+Student --> UC05
+Student --> UC06
+Student --> UC07
+Student --> UC08
+Student --> UC09
+Student --> UC10
+Student --> UC11
+
+Admin --> UC12
+Admin --> UC13
+Admin --> UC14
+Admin --> UC15
+Admin --> UC16
+Admin --> UC11
+Admin --> UC17
+
+UC03 ..> UC18 : <<include>>
+UC04 ..> UC18 : <<include>>
+UC06 ..> UC18 : <<include>>
+AI --> UC18 : 提供语义匹配能力
+
+note bottom of UC08
+  失主在 AI 匹配结果或拾物详情中
+  发起认领，由拾主或管理员审核。
+end note
+
+@enduml

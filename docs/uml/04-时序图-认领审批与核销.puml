@@ -1,0 +1,95 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam sequenceParticipantFontSize 14
+skinparam sequenceMessageFontSize 13
+skinparam participantBackgroundColor #F7FAFF
+skinparam participantBorderColor #2F6FED
+skinparam databaseBackgroundColor #F0F7FF
+skinparam databaseBorderColor #2F6FED
+autonumber
+
+title 认领申请、审核与核销 - 时序图
+
+actor "失主\n（学生）" as Claimant
+actor "拾主 / 管理员" as Keeper
+participant "H5 前端\nuni-app" as H5
+participant "ClaimController" as CC
+participant "ClaimService" as CS
+database "ClaimRecordRepository" as CR
+database "ItemLostRepository" as LR
+database "ItemFoundRepository" as FR
+participant "NotificationService" as NS
+
+== 发起认领申请 ==
+
+Claimant -> H5 : 在匹配结果中点击“发起认领”
+H5 -> CC : POST /api/claim/apply
+CC -> CS : apply(dto)
+CS -> LR : findById(lostId)
+LR --> CS : ItemLost
+CS -> FR : findById(foundId)
+FR --> CS : ItemFound
+CS -> CS : 校验失主身份、物品状态、重复申请
+CS -> CR : save(ClaimRecord, status = 待审核)
+CR --> CS : claimId
+CS -> NS : notify(拾主, "claim", 新的认领申请)
+NS --> CS : 完成
+CS --> CC : ClaimVO
+CC --> H5 : Result.ok(ClaimVO)
+H5 --> Claimant : 认领申请已提交
+
+== 审核认领 ==
+
+Keeper -> H5 : 打开认领审核
+H5 -> CC : PUT /api/claim/{id}/audit
+CC -> CS : audit(id, dto)
+CS -> CR : findById(id)
+CR --> CS : ClaimRecord
+CS -> CS : 校验审核权限与待审核状态
+
+alt 审核通过
+  CS -> CS : 生成 6 位核销码
+  CS -> LR : update status = 已匹配
+  CS -> FR : update status = 已匹配
+  CS -> NS : notify(失主, "audit", 核销码与领取提示)
+else 审核驳回
+  CS -> NS : notify(失主, "audit", 驳回原因)
+end
+
+CS -> CR : save(ClaimRecord)
+CR --> CS : 保存完成
+CS -> CS : 清理数据大屏缓存
+CS --> CC : ClaimVO
+CC --> H5 : Result.ok(ClaimVO)
+H5 --> Keeper : 审核完成
+
+== 线下交接与核销 ==
+
+Claimant -> Keeper : 出示失物特征并领取物品
+Keeper -> H5 : 输入 6 位核销码
+H5 -> CC : PUT /api/claim/{id}/verify
+CC -> CS : verify(id, dto)
+CS -> CR : findById(id)
+CR --> CS : ClaimRecord
+CS -> CS : 校验核销权限、已通过状态与核销码
+
+alt 核销码正确
+  CS -> CR : status = 已完成
+  CS -> LR : update status = 已归还
+  CS -> FR : update status = 已归还
+  CS -> NS : notify(失主, "audit", 认领完成)
+  CS -> NS : notify(拾主, "audit", 物品已归还)
+  CS -> CS : 清理数据大屏缓存
+  CS --> CC : ClaimVO
+  CC --> H5 : Result.ok(ClaimVO)
+  H5 --> Keeper : 核销成功
+else 核销码错误
+  CS --> CC : BusinessException（核销码不正确）
+  CC --> H5 : Result.error
+  H5 --> Keeper : 提示重新输入
+end
+
+@enduml

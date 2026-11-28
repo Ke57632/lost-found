@@ -1,0 +1,49 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam componentFontSize 14
+skinparam nodeFontSize 15
+skinparam databaseFontSize 14
+skinparam componentBackgroundColor #F7FAFF
+skinparam componentBorderColor #2F6FED
+skinparam nodeBackgroundColor #EEF5FF
+skinparam nodeBorderColor #2F6FED
+skinparam databaseBackgroundColor #F0F7FF
+skinparam databaseBorderColor #2F6FED
+title 校园失物招领智能匹配系统 - 部署图
+
+node "用户终端\n手机浏览器 / 电脑浏览器" as Client {
+  component "H5 前端\nuni-app + Vue3 + ECharts" as H5
+}
+
+node "应用服务器\nWindows / Linux" as AppServer {
+  component "Spring Boot 3\nREST API / 业务服务" as APP
+  component "AI 匹配服务\nAiMatchUtils" as AIMatch
+  folder "本地文件存储\n上传物品图片" as Upload
+}
+
+database "MySQL 5.7\n用户 / 物品 / 匹配 / 认领 / 消息" as MySQL
+database "Redis\n登录 Token / 大屏缓存" as Redis
+cloud "DeepSeek API\n大模型语义匹配" as DeepSeek
+
+H5 --> APP : HTTP / JSON
+APP --> MySQL : JPA
+APP --> Redis : Token / Cache
+APP --> AIMatch : 内部调用
+APP --> Upload : /files/**
+AIMatch --> DeepSeek : HTTPS / JSON
+
+note right of H5
+  通过手机浏览器或电脑浏览器访问，
+  前端构建产物可部署到 Nginx。
+end note
+
+note bottom of APP
+  Spring Boot 提供 RESTful 接口，
+  AI 不可用时自动降级为规则匹配。
+end note
+
+@enduml

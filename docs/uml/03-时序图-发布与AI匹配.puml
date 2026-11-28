@@ -1,0 +1,76 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam sequenceParticipantFontSize 14
+skinparam sequenceMessageFontSize 13
+skinparam participantBackgroundColor #F7FAFF
+skinparam participantBorderColor #2F6FED
+skinparam databaseBackgroundColor #F0F7FF
+skinparam databaseBorderColor #2F6FED
+autonumber
+
+title 发布失物与 AI 匹配 - 时序图
+
+actor "学生用户" as Student
+participant "H5 前端\nuni-app" as H5
+participant "ItemController" as IC
+participant "ItemService" as IS
+database "ItemLostRepository" as LR
+participant "ApplicationEventPublisher" as EP
+participant "ItemPublishedListener" as L
+participant "MatchService" as MS
+database "ItemFoundRepository" as FR
+participant "AiMatchUtils" as AIU
+participant "DeepSeek API" as DS
+participant "RuleMatchScorer" as RS
+database "MatchRecordRepository" as MR
+participant "NotificationService" as NS
+
+Student -> H5 : 填写失物信息并提交
+H5 -> IC : POST /api/item/lost
+IC -> IS : publishLost(dto)
+IS -> LR : save(ItemLost, status = 0)
+LR --> IS : 失物 id
+IS -> EP : publishEvent(ItemPublishedEvent.lost(id))
+EP --> IS : 事件已发布
+IS --> IC : id
+IC --> H5 : Result.ok(id)
+H5 --> Student : 发布成功
+
+note over EP, L
+  事务提交后由 @TransactionalEventListener 触发，
+  通过 @Async 在线程池中异步执行，发布接口无需等待 AI。
+end note
+
+EP -> L : onItemPublished(event)
+L -> MS : matchForLost(id)
+MS -> LR : findById(id)
+LR --> MS : ItemLost
+MS -> FR : findCandidates(category, timeWindow, limit)
+FR --> MS : 候选拾物列表
+
+alt AI 服务可用
+  MS -> AIU : matchLost(lost, candidates)
+  AIU -> DS : HTTPS 语义匹配请求
+  DS --> AIU : JSON（相似度、匹配理由）
+  AIU --> MS : List<ScoredCandidate>
+else AI 不可用或调用失败
+  MS -> RS : score(lost, candidates)
+  RS --> MS : List<ScoredCandidate>
+end
+
+MS -> MR : saveAll(匹配记录)
+MR --> MS : 保存完成
+MS -> NS : notify(失主, "match", 匹配结果)
+NS --> MS : 通知完成
+MS --> L : 匹配记录数量
+L --> EP : 异步任务结束
+
+note over MS, NS
+  只保存达到阈值的候选；
+  匹配成功后向失主发送站内消息。
+end note
+
+@enduml
