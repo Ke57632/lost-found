@@ -45,7 +45,11 @@ LostAndFound-System/
 │   ├── schema.sql           全新建库建表
 │   ├── demo_data.sql        演示数据（含认领、消息、匹配记录）
 │   └── upgrade-*.sql        已有数据库升级脚本
-├── docs/                    Postman 集合、环境说明
+├── backend/src/main/java/com/campus/docs/
+│   ├── Postman-Collection.json  接口调试集合
+│   ├── 环境搭建报告.md           开发环境与验证记录
+│   └── uml/                     PlantUML 源文件与 PNG 图片
+├── docs/毕业设计报告/          毕业设计中期检查报告
 └── tools/start-env.ps1      一键检查/启动 MySQL、Redis、后端、前端（按需修改路径）
 ```
 
@@ -195,7 +199,7 @@ npm run dev:h5
 | GET | `/api/dashboard/overview` | 大屏概览（含 `avgRecoveryHours`） |
 | GET | `/api/dashboard/trend` / `category` / `location` / `recent` | 大屏图表数据 |
 
-完整请求示例见 `docs/Postman-Collection.json`。
+完整请求示例见 `backend/src/main/java/com/campus/docs/Postman-Collection.json`。
 
 ## 7. 数据库表
 
@@ -248,3 +252,13 @@ npm run build:h5
 - 图片存储为本地目录，生产建议接对象存储（OSS/COS）并做图片压缩。
 - 大屏概览按 30 秒缓存 + 主动失效，极端并发下可增加分布式锁防止缓存击穿。
 - AI 匹配为异步任务，若需要更高可靠性可引入消息队列（RabbitMQ/RocketMQ）和失败重试表。
+
+## 11. 文档与报告
+
+| 文档 | 路径 |
+|---|---|
+| 项目说明 | `README.md` |
+| 环境搭建报告 | `backend/src/main/java/com/campus/docs/环境搭建报告.md` |
+| 接口调试集合 | `backend/src/main/java/com/campus/docs/Postman-Collection.json` |
+| UML 图 | `backend/src/main/java/com/campus/docs/uml/` |
+| 毕业设计中期检查报告 | `docs/毕业设计报告/校园失物招领智能匹配系统-毕业设计中期检查报告.docx` |
