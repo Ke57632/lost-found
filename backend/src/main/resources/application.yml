@@ -38,8 +38,8 @@ spring:
     date-format: yyyy-MM-dd HH:mm:ss
 
 app:
-  upload-dir: D:/默认项目/LostAndFound-System/uploads
-  base-url: http://localhost:8080
+  upload-dir: ${APP_UPLOAD_DIR:D:/默认项目/LostAndFound-System/uploads}
+  base-url: ${APP_BASE_URL:http://localhost:8080}
 
 ai:
   deepseek:

@@ -1,0 +1,19 @@
+[Unit]
+Description=Campus Lost and Found Spring Boot
+After=network.target mysql.service redis-server.service
+
+[Service]
+Type=simple
+User=lostfound
+Group=lostfound
+WorkingDirectory=/opt/lostfound
+EnvironmentFile=/opt/lostfound/lostfound.env
+ExecStart=/usr/bin/java -jar /opt/lostfound/lostfound.jar
+Restart=always
+RestartSec=5
+SuccessExitStatus=143
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -19,7 +19,7 @@
 ## 2. 技术栈
 
 - 后端：Java 21、Spring Boot 3.5、Spring Data JPA、Spring Data Redis、Validation、Lombok、springdoc-openapi
-- 数据库：MySQL 5.7（utf8mb4）
+- 数据库：MySQL 5.7 / 8.0（utf8mb4）
 - 缓存：Redis（登录令牌、大屏概览缓存）
 - AI：DeepSeek `deepseek-chat`（OpenAI 兼容 HTTP 接口）
 - 前端：Vue 3 + uni-app（H5）、ECharts 6、Axios/uni.request
@@ -49,6 +49,7 @@ LostAndFound-System/
 │   ├── Postman-Collection.json  接口调试集合
 │   ├── 环境搭建报告.md           开发环境与验证记录
 │   └── uml/                     PlantUML 源文件与 PNG 图片
+├── deploy/                  阿里云轻量服务器部署配置（Nginx、systemd、env 模板）
 ├── docs/毕业设计报告/          毕业设计中期检查报告
 └── tools/start-env.ps1      一键检查/启动 MySQL、Redis、后端、前端（按需修改路径）
 ```
@@ -58,7 +59,7 @@ LostAndFound-System/
 ### 4.1 环境
 
 - JDK 21（项目按 Java 21 编译）
-- MySQL 5.7，服务已启动
+- MySQL 5.7 / 8.0，服务已启动
 - Redis（Windows 可用 `D:\redis\redis-server.exe`）
 - Node 18+（推荐 20/24）
 
@@ -77,6 +78,7 @@ mysql -uroot -proot --default-character-set=utf8mb4 -e "source sql/demo_data.sql
 ```powershell
 mysql -uroot -proot --default-character-set=utf8mb4 -e "source sql/upgrade-claim-notify.sql" lost_and_found
 mysql -uroot -proot --default-character-set=utf8mb4 -e "source sql/upgrade-user-auth.sql" lost_and_found
+mysql -uroot -proot --default-character-set=utf8mb4 -e "source sql/upgrade-relative-image-url.sql" lost_and_found
 ```
 
 ### 4.3 启动 Redis
@@ -120,8 +122,8 @@ npm run dev:h5
 | 后台管理 | <http://127.0.0.1:5175/#/pages/admin/admin> |
 
 > 直接访问 <http://127.0.0.1:5175/> 会进入首页。演示图片打包在后端
-> `backend/src/main/resources/static/demo/`，`demo_data.sql` 中的 `image_url` 指向
-> `http://localhost:8080/demo/*.svg`；若修改了后端端口，需要同步替换这些地址。
+> `backend/src/main/resources/static/demo/`，`demo_data.sql` 中的 `image_url` 使用
+> `/demo/*.svg` 相对路径；开发环境由 Vite 代理 `/demo`，生产环境由 Nginx 反向代理。
 
 ### 4.6 演示账号
 
@@ -214,11 +216,16 @@ npm run dev:h5
 
 ## 8. 构建与部署
 
+> 云服务器部署完整步骤见 [`deploy/README.md`](deploy/README.md)，包含阿里云轻量应用服务器、Ubuntu、JDK 21、MySQL、Redis、Nginx、systemd 和上线检查清单。
+
 ```powershell
-# 后端
+# 后端（本地开发）
 cd backend
 .\mvnw.cmd clean package
 java -jar target\lostfound-0.0.1-SNAPSHOT.jar
+
+# 云端部署：使用 -Pprod 排除 application-local.yml，避免把本地 Key 打进 jar
+.\mvnw.cmd clean package -Pprod -DskipTests
 
 # 前端 H5
 cd frontend
@@ -228,8 +235,8 @@ npm run build:h5
 
 部署时注意：
 
-- 修改 `frontend/src/utils/request.js` 的 `BASE_URL` 为公网后端地址，或使用 Nginx 反向代理 `/api`。
-- 为 `app.upload-dir` 配置可写的持久化目录，并同步修改 `CorsConfig` 中的 `/files/**` 映射。
+- 前端默认使用相对路径 `/api`：开发环境由 Vite 代理 `/api`、`/files`、`/demo` 到 8080，生产环境由 Nginx 反向代理；如需直连后端，可设置 `VITE_API_BASE`。
+- 通过 `APP_UPLOAD_DIR` 指定可写的持久化上传目录，通过 `APP_BASE_URL` 指定公网访问地址。
 - 生产环境通过 `DEEPSEEK_API_KEY` 环境变量注入，禁止把 `application-local.yml` 或真实 Key 提交到仓库。
 - 前端是 SPA，Nginx 需要 `try_files $uri $uri/ /index.html;`。
 

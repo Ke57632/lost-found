@@ -50,6 +50,20 @@ export default defineConfig({
   plugins: [uni(), printPagesPlugin()],
   server: {
     host: '0.0.0.0',
-    port: 5175
+    port: 5175,
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8080',
+        changeOrigin: true
+      },
+      '/files': {
+        target: 'http://127.0.0.1:8080',
+        changeOrigin: true
+      },
+      '/demo': {
+        target: 'http://127.0.0.1:8080',
+        changeOrigin: true
+      }
+    }
   }
 })

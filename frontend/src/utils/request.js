@@ -4,10 +4,11 @@
  */
 function resolveBaseUrl() {
   // #ifdef H5
-  if (typeof window !== 'undefined' && window.location && window.location.hostname) {
-    // 手机通过局域网 IP 访问时，接口也指向同一台电脑，避免 localhost 指向手机自身
-    return 'http://' + window.location.hostname + ':8080'
-  }
+  const envBase = import.meta.env && import.meta.env.VITE_API_BASE
+  if (envBase) return envBase
+  // 开发环境由 Vite 代理 /api、/files、/demo 到 8080；
+  // 生产环境由 Nginx 反向代理，前端统一使用相对路径，避免写死 IP 和端口。
+  return ''
   // #endif
   return 'http://localhost:8080'
 }
