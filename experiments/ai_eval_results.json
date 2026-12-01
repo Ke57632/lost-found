@@ -1,0 +1,1348 @@
+{
+  "dataset": "30 组校园失物招领人工标注评测集",
+  "model": "deepseek-chat",
+  "min_ai_score": 0.6,
+  "metrics": {
+    "keyword": {
+      "precision_at_1": 1.0,
+      "recall_at_3": 1.0
+    },
+    "rule": {
+      "precision_at_1": 0.9667,
+      "recall_at_3": 1.0
+    },
+    "ai": {
+      "precision_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "avg_latency_ms": 869.4,
+      "failures": 0
+    },
+    "ai_rule": {
+      "precision_at_1": 1.0,
+      "recall_at_3": 1.0
+    },
+    "n": 30
+  },
+  "cases": [
+    {
+      "id": 1,
+      "query": "昨天在图书馆三楼丢了一把黑色长柄雨伞，伞柄上有一道裂痕",
+      "positive_title": "黑色雨伞",
+      "keyword_top1": "深色折叠伞",
+      "keyword_top3": [
+        "深色折叠伞",
+        "脖套",
+        "近视眼镜"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "深色折叠伞",
+      "rule_top3": [
+        "深色折叠伞",
+        "CET-4单词书",
+        "脖套"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "深色折叠伞",
+      "ai_top3": [
+        "深色折叠伞"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 791,
+      "ai_error": null,
+      "ai_rule_top1": "深色折叠伞",
+      "ai_rule_top3": [
+        "深色折叠伞"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "深色折叠伞",
+          "label": 1,
+          "score": 0.72,
+          "reason": "均为深色伞，手柄连接处有裂痕，地点在图书馆三楼，时间相近"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "query": "在第一食堂丢了一张校园卡，学号是2021开头的，姓名张*",
+      "positive_title": "校园一卡通",
+      "keyword_top1": "学生卡",
+      "keyword_top3": [
+        "学生卡",
+        "身份证明",
+        "皮夹"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "学生卡",
+      "rule_top3": [
+        "学生卡",
+        "身份证明",
+        "皮夹"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "学生卡",
+      "ai_top3": [
+        "学生卡"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 786,
+      "ai_error": null,
+      "ai_rule_top1": "学生卡",
+      "ai_rule_top3": [
+        "学生卡"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "学生卡",
+          "label": 1,
+          "score": 0.95,
+          "reason": "类别均为证件，姓名张*、学号2021开头一致，地点在第一食堂"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "query": "昨天在体育馆羽毛球场丢了一副白色AirPods，右耳有划痕，盒子上贴了卡通贴纸",
+      "positive_title": "白色AirPods",
+      "keyword_top1": "无线耳机",
+      "keyword_top3": [
+        "无线耳机",
+        "智能腕带",
+        "篮球"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "无线耳机",
+      "rule_top3": [
+        "无线耳机",
+        "篮球",
+        "智能腕带"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "无线耳机",
+      "ai_top3": [
+        "无线耳机"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 874,
+      "ai_error": null,
+      "ai_rule_top1": "无线耳机",
+      "ai_rule_top3": [
+        "无线耳机"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 2,
+          "title": "无线耳机",
+          "label": 1,
+          "score": 0.97,
+          "reason": "均为白色无线耳机，右耳有划痕，充电盒贴卡通贴纸，地点同为体育馆羽毛球场"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "query": "高数课本落在教学楼A302了，是同济第七版，里面写满笔记",
+      "positive_title": "高等数学教材",
+      "keyword_top1": "数学教材",
+      "keyword_top3": [
+        "数学教材",
+        "背包",
+        "学生卡"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "数学教材",
+      "rule_top3": [
+        "数学教材",
+        "学生卡",
+        "学生身份证明"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "数学教材",
+      "ai_top3": [
+        "数学教材"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 920,
+      "ai_error": null,
+      "ai_rule_top1": "数学教材",
+      "ai_rule_top3": [
+        "数学教材"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 2,
+          "title": "数学教材",
+          "label": 1,
+          "score": 0.95,
+          "reason": "类别均为书籍，同为同济第七版高数课本，地点均为教学楼A302，内页有笔记"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "query": "在第二食堂门口丢了一串宿舍钥匙，三把钥匙，挂着蓝色小熊",
+      "positive_title": "一串宿舍钥匙",
+      "keyword_top1": "钥匙串",
+      "keyword_top3": [
+        "钥匙串",
+        "保护壳",
+        "钥匙"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "钥匙",
+      "rule_top3": [
+        "钥匙",
+        "钥匙串",
+        "保护壳"
+      ],
+      "rule_top1_correct": false,
+      "rule_top3_correct": true,
+      "ai_top1": "钥匙串",
+      "ai_top3": [
+        "钥匙串"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 844,
+      "ai_error": null,
+      "ai_rule_top1": "钥匙串",
+      "ai_rule_top3": [
+        "钥匙串"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 1,
+          "title": "钥匙串",
+          "label": 1,
+          "score": 0.97,
+          "reason": "类别均为钥匙，三把钥匙配蓝色小熊挂件，地点同为第二食堂门口，描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "query": "操场东侧看台落了一个红色耐克水杯，750毫升",
+      "positive_title": "红色耐克水杯",
+      "keyword_top1": "运动水壶",
+      "keyword_top3": [
+        "运动水壶",
+        "夹克",
+        "便携音箱"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "运动水壶",
+      "rule_top3": [
+        "运动水壶",
+        "夹克",
+        "便携音箱"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "运动水壶",
+      "ai_top3": [
+        "运动水壶"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 853,
+      "ai_error": null,
+      "ai_rule_top1": "运动水壶",
+      "ai_rule_top3": [
+        "运动水壶"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 1,
+          "title": "运动水壶",
+          "label": 1,
+          "score": 0.97,
+          "reason": "红色耐克水杯750ml，地点同为操场东侧看台，描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "query": "图书馆一楼大厅丢了一个黑色双肩包，里面有联想笔记本和充电器",
+      "positive_title": "黑色双肩包",
+      "keyword_top1": "背包",
+      "keyword_top3": [
+        "背包",
+        "CET-4单词书",
+        "深色折叠伞"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "背包",
+      "rule_top3": [
+        "背包",
+        "CET-4单词书",
+        "深色折叠伞"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "背包",
+      "ai_top3": [
+        "背包"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 686,
+      "ai_error": null,
+      "ai_rule_top1": "背包",
+      "ai_rule_top3": [
+        "背包"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 4,
+          "title": "背包",
+          "label": 1,
+          "score": 0.98,
+          "reason": "黑色背包，内有联想笔记本和充电器，地点同为图书馆一楼大厅，描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "query": "教学楼B201丢了一本学生证，姓名李*，2022级",
+      "positive_title": "学生证",
+      "keyword_top1": "学生身份证明",
+      "keyword_top3": [
+        "学生身份证明",
+        "学生卡",
+        "数学教材"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "学生身份证明",
+      "rule_top3": [
+        "学生身份证明",
+        "数学教材",
+        "学生卡"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "学生身份证明",
+      "ai_top3": [
+        "学生身份证明"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 978,
+      "ai_error": null,
+      "ai_rule_top1": "学生身份证明",
+      "ai_rule_top3": [
+        "学生身份证明"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "学生身份证明",
+          "label": 1,
+          "score": 0.97,
+          "reason": "类别均为证件，姓名李*、2022级一致，地点同为教学楼B201"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "query": "操场主席台丢了一个JBL灰色蓝牙音箱，小方块",
+      "positive_title": "蓝牙音箱",
+      "keyword_top1": "便携音箱",
+      "keyword_top3": [
+        "便携音箱",
+        "运动水壶",
+        "休闲鞋"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "便携音箱",
+      "rule_top3": [
+        "便携音箱",
+        "运动水壶",
+        "休闲鞋"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "便携音箱",
+      "ai_top3": [
+        "便携音箱"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 921,
+      "ai_error": null,
+      "ai_rule_top1": "便携音箱",
+      "ai_rule_top3": [
+        "便携音箱"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 2,
+          "title": "便携音箱",
+          "label": 1,
+          "score": 0.97,
+          "reason": "均为灰色JBL小方块音箱，地点同为操场主席台，描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "query": "图书馆二楼丢了一副黑框近视眼镜，度数400",
+      "positive_title": "黑框眼镜",
+      "keyword_top1": "近视眼镜",
+      "keyword_top3": [
+        "近视眼镜",
+        "背包",
+        "CET-4单词书"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "近视眼镜",
+      "rule_top3": [
+        "近视眼镜",
+        "CET-4单词书",
+        "背包"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "近视眼镜",
+      "ai_top3": [
+        "近视眼镜"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 939,
+      "ai_error": null,
+      "ai_rule_top1": "近视眼镜",
+      "ai_rule_top3": [
+        "近视眼镜"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "近视眼镜",
+          "label": 1,
+          "score": 0.97,
+          "reason": "均为黑框近视眼镜，度数400，地点都在图书馆二楼，特征高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "query": "第一食堂丢了一个棕色皮质钱包，里面有少量现金和银行卡",
+      "positive_title": "棕色钱包",
+      "keyword_top1": "皮夹",
+      "keyword_top3": [
+        "皮夹",
+        "学生卡",
+        "钥匙串"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "皮夹",
+      "rule_top3": [
+        "皮夹",
+        "学生卡",
+        "钥匙串"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "皮夹",
+      "ai_top3": [
+        "皮夹"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 868,
+      "ai_error": null,
+      "ai_rule_top1": "皮夹",
+      "ai_rule_top3": [
+        "皮夹"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 4,
+          "title": "皮夹",
+          "label": 1,
+          "score": 0.97,
+          "reason": "均为棕色皮质钱包，内有少量现金和银行卡，地点同为第一食堂"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "query": "体育馆更衣室丢了一个黑色小米手环8",
+      "positive_title": "小米手环8",
+      "keyword_top1": "智能腕带",
+      "keyword_top3": [
+        "智能腕带",
+        "球拍",
+        "夹克"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "智能腕带",
+      "rule_top3": [
+        "智能腕带",
+        "球拍",
+        "夹克"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "智能腕带",
+      "ai_top3": [
+        "智能腕带"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 982,
+      "ai_error": null,
+      "ai_rule_top1": "智能腕带",
+      "ai_rule_top3": [
+        "智能腕带"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "智能腕带",
+          "label": 1,
+          "score": 0.97,
+          "reason": "均为黑色小米手环8，地点同为体育馆更衣室，时间相差一天"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "query": "教学楼A101丢了一个白色罗马仕充电宝，20000毫安",
+      "positive_title": "白色充电宝",
+      "keyword_top1": "移动电源",
+      "keyword_top3": [
+        "移动电源",
+        "手提电脑",
+        "背包"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "移动电源",
+      "rule_top3": [
+        "移动电源",
+        "手提电脑",
+        "学生身份证明"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "移动电源",
+      "ai_top3": [
+        "移动电源"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 682,
+      "ai_error": null,
+      "ai_rule_top1": "移动电源",
+      "ai_rule_top3": [
+        "移动电源"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 1,
+          "title": "移动电源",
+          "label": 1,
+          "score": 0.98,
+          "reason": "均为白色罗马仕20000mAh充电宝，地点同为教学楼A101，描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "query": "南门快递站丢了一件蓝色雨衣，带帽子",
+      "positive_title": "蓝色雨衣",
+      "keyword_top1": "雨披",
+      "keyword_top3": [
+        "雨披",
+        "钥匙串",
+        "钥匙"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "雨披",
+      "rule_top3": [
+        "雨披",
+        "钥匙",
+        "智能腕带"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "雨披",
+      "ai_top3": [
+        "雨披"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 836,
+      "ai_error": null,
+      "ai_rule_top1": "雨披",
+      "ai_rule_top3": [
+        "雨披"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "雨披",
+          "label": 1,
+          "score": 0.95,
+          "reason": "均为蓝色带帽雨衣，地点同为南门快递站，描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "query": "图书馆四楼丢了一条灰色羊毛围巾",
+      "positive_title": "灰色围巾",
+      "keyword_top1": "脖套",
+      "keyword_top3": [
+        "脖套",
+        "近视眼镜",
+        "深色折叠伞"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "脖套",
+      "rule_top3": [
+        "脖套",
+        "CET-4单词书",
+        "深色折叠伞"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "脖套",
+      "ai_top3": [
+        "脖套"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 784,
+      "ai_error": null,
+      "ai_rule_top1": "脖套",
+      "ai_rule_top3": [
+        "脖套"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 2,
+          "title": "脖套",
+          "label": 1,
+          "score": 0.82,
+          "reason": "均为灰色羊毛材质，地点同为图书馆四楼，拾取时间相近，脖套与围巾形态接近"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "query": "操场丢了一顶黑色棒球帽，前面有白色logo",
+      "positive_title": "黑色棒球帽",
+      "keyword_top1": "鸭舌帽",
+      "keyword_top3": [
+        "鸭舌帽",
+        "休闲鞋",
+        "无线耳机"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "鸭舌帽",
+      "rule_top3": [
+        "鸭舌帽",
+        "休闲鞋",
+        "无线耳机"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "鸭舌帽",
+      "ai_top3": [
+        "鸭舌帽"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 1045,
+      "ai_error": null,
+      "ai_rule_top1": "鸭舌帽",
+      "ai_rule_top3": [
+        "鸭舌帽"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "鸭舌帽",
+          "label": 1,
+          "score": 0.95,
+          "reason": "均为黑色棒球帽/鸭舌帽，正面有白色logo，地点都在操场，时间相近"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "query": "教学楼B305丢了一台银色联想小新笔记本电脑",
+      "positive_title": "银色笔记本电脑",
+      "keyword_top1": "手提电脑",
+      "keyword_top3": [
+        "手提电脑",
+        "背包",
+        "移动电源"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "手提电脑",
+      "rule_top3": [
+        "手提电脑",
+        "数学教材",
+        "背包"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "手提电脑",
+      "ai_top3": [
+        "手提电脑"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 671,
+      "ai_error": null,
+      "ai_rule_top1": "手提电脑",
+      "ai_rule_top3": [
+        "手提电脑"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 2,
+          "title": "手提电脑",
+          "label": 1,
+          "score": 0.97,
+          "reason": "类别一致，均为银色联想小新笔记本电脑，地点同为教学楼B305"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "query": "图书馆二楼丢了一本红色封面的英语四级词汇书",
+      "positive_title": "英语四级词汇书",
+      "keyword_top1": "CET-4单词书",
+      "keyword_top3": [
+        "CET-4单词书",
+        "近视眼镜",
+        "脖套"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "CET-4单词书",
+      "rule_top3": [
+        "CET-4单词书",
+        "近视眼镜",
+        "脖套"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "CET-4单词书",
+      "ai_top3": [
+        "CET-4单词书"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 1064,
+      "ai_error": null,
+      "ai_rule_top1": "CET-4单词书",
+      "ai_rule_top3": [
+        "CET-4单词书"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 4,
+          "title": "CET-4单词书",
+          "label": 1,
+          "score": 0.95,
+          "reason": "类别均为书籍，红色封面英语四级词汇书，地点同为图书馆二楼，描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "query": "体育馆篮球场丢了一个斯伯丁篮球",
+      "positive_title": "篮球",
+      "keyword_top1": "篮球",
+      "keyword_top3": [
+        "篮球",
+        "球拍",
+        "无线耳机"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "篮球",
+      "rule_top3": [
+        "篮球",
+        "无线耳机",
+        "球拍"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "篮球",
+      "ai_top3": [
+        "篮球"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 1116,
+      "ai_error": null,
+      "ai_rule_top1": "篮球",
+      "ai_rule_top3": [
+        "篮球"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 4,
+          "title": "篮球",
+          "label": 1,
+          "score": 0.97,
+          "reason": "类别一致，均为斯伯丁篮球，地点都在体育馆篮球场，描述吻合"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "query": "体育馆丢了一把尤尼克斯羽毛球拍",
+      "positive_title": "羽毛球拍",
+      "keyword_top1": "球拍",
+      "keyword_top3": [
+        "球拍",
+        "无线耳机",
+        "篮球"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "球拍",
+      "rule_top3": [
+        "球拍",
+        "无线耳机",
+        "篮球"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "球拍",
+      "ai_top3": [
+        "球拍"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 711,
+      "ai_error": null,
+      "ai_rule_top1": "球拍",
+      "ai_rule_top3": [
+        "球拍"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "球拍",
+          "label": 1,
+          "score": 0.95,
+          "reason": "类别均为运动器材，品牌尤尼克斯一致，地点都在体育馆，描述吻合"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "query": "第一食堂丢了一个粉色手机壳，带挂绳",
+      "positive_title": "粉色手机壳",
+      "keyword_top1": "保护壳",
+      "keyword_top3": [
+        "保护壳",
+        "钥匙串",
+        "皮夹"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "保护壳",
+      "rule_top3": [
+        "保护壳",
+        "钥匙串",
+        "皮夹"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "保护壳",
+      "ai_top3": [
+        "保护壳"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 819,
+      "ai_error": null,
+      "ai_rule_top1": "保护壳",
+      "ai_rule_top3": [
+        "保护壳"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "保护壳",
+          "label": 1,
+          "score": 0.95,
+          "reason": "均为粉色带挂绳手机壳，地点都在第一食堂，时间相近"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "query": "操场丢了一双白色帆布鞋，38码",
+      "positive_title": "白色帆布鞋",
+      "keyword_top1": "休闲鞋",
+      "keyword_top3": [
+        "休闲鞋",
+        "鸭舌帽",
+        "无线耳机"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "休闲鞋",
+      "rule_top3": [
+        "休闲鞋",
+        "鸭舌帽",
+        "运动水壶"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "休闲鞋",
+      "ai_top3": [
+        "休闲鞋"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 810,
+      "ai_error": null,
+      "ai_rule_top1": "休闲鞋",
+      "ai_rule_top3": [
+        "休闲鞋"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "休闲鞋",
+          "label": 1,
+          "score": 0.92,
+          "reason": "均为白色鞋子，38码，地点都在操场，描述吻合"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "query": "宿舍楼下丢了一条黑色皮带，金属扣",
+      "positive_title": "黑色皮带",
+      "keyword_top1": "腰带",
+      "keyword_top3": [
+        "腰带",
+        "学生身份证明",
+        "皮夹"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "腰带",
+      "rule_top3": [
+        "腰带",
+        "皮夹",
+        "学生身份证明"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "腰带",
+      "ai_top3": [
+        "腰带"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 681,
+      "ai_error": null,
+      "ai_rule_top1": "腰带",
+      "ai_rule_top3": [
+        "腰带"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 5,
+          "title": "腰带",
+          "label": 1,
+          "score": 0.97,
+          "reason": "类别一致，均为黑色金属扣皮带，地点同为宿舍楼下，描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "query": "教学楼A203丢了一个蓝色文件夹，里面有实验报告",
+      "positive_title": "蓝色文件夹",
+      "keyword_top1": "资料夹",
+      "keyword_top3": [
+        "资料夹",
+        "学生身份证明",
+        "移动电源"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "资料夹",
+      "rule_top3": [
+        "资料夹",
+        "数学教材",
+        "学生身份证明"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "资料夹",
+      "ai_top3": [
+        "资料夹"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 813,
+      "ai_error": null,
+      "ai_rule_top1": "资料夹",
+      "ai_rule_top3": [
+        "资料夹"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 4,
+          "title": "资料夹",
+          "label": 1,
+          "score": 0.97,
+          "reason": "蓝色资料夹内含实验报告，地点同为教学楼A203，类别和描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "query": "图书馆三楼丢了一个银色保温杯，500毫升",
+      "positive_title": "银色保温杯",
+      "keyword_top1": "水杯",
+      "keyword_top3": [
+        "水杯",
+        "深色折叠伞",
+        "背包"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "水杯",
+      "rule_top3": [
+        "水杯",
+        "深色折叠伞",
+        "背包"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "水杯",
+      "ai_top3": [
+        "水杯"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 1203,
+      "ai_error": null,
+      "ai_rule_top1": "水杯",
+      "ai_rule_top3": [
+        "水杯"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 2,
+          "title": "水杯",
+          "label": 1,
+          "score": 0.95,
+          "reason": "均为银色500ml水杯，地点同为图书馆三楼，描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "query": "南门丢了一串钥匙，两把钥匙，红色挂件",
+      "positive_title": "钥匙串",
+      "keyword_top1": "钥匙",
+      "keyword_top3": [
+        "钥匙",
+        "钥匙串",
+        "雨披"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "钥匙",
+      "rule_top3": [
+        "钥匙",
+        "钥匙串",
+        "雨披"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "钥匙",
+      "ai_top3": [
+        "钥匙"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 616,
+      "ai_error": null,
+      "ai_rule_top1": "钥匙",
+      "ai_rule_top3": [
+        "钥匙"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "钥匙",
+          "label": 1,
+          "score": 0.97,
+          "reason": "类别均为钥匙，描述均为两把钥匙带红色挂件，地点都在南门"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "query": "机房B102丢了一个黑色罗技无线鼠标",
+      "positive_title": "无线鼠标",
+      "keyword_top1": "鼠标",
+      "keyword_top3": [
+        "鼠标",
+        "无线耳机",
+        "背包"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "鼠标",
+      "rule_top3": [
+        "鼠标",
+        "无线耳机",
+        "背包"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "鼠标",
+      "ai_top3": [
+        "鼠标"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 793,
+      "ai_error": null,
+      "ai_rule_top1": "鼠标",
+      "ai_rule_top3": [
+        "鼠标"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 5,
+          "title": "鼠标",
+          "label": 1,
+          "score": 0.97,
+          "reason": "类别均为电子产品，罗技黑色鼠标，地点同为机房B102，描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "query": "第一食堂丢了一张身份证，姓名王*",
+      "positive_title": "身份证",
+      "keyword_top1": "身份证明",
+      "keyword_top3": [
+        "身份证明",
+        "学生卡",
+        "学生身份证明"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "身份证明",
+      "rule_top3": [
+        "身份证明",
+        "学生卡",
+        "学生身份证明"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "身份证明",
+      "ai_top3": [
+        "身份证明"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 804,
+      "ai_error": null,
+      "ai_rule_top1": "身份证明",
+      "ai_rule_top3": [
+        "身份证明"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 4,
+          "title": "身份证明",
+          "label": 1,
+          "score": 0.95,
+          "reason": "类别均为证件，姓名均为王*，地点都在第一食堂，描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "query": "教学楼A栋丢了一把透明长柄雨伞",
+      "positive_title": "透明长柄雨伞",
+      "keyword_top1": "透明伞",
+      "keyword_top3": [
+        "透明伞",
+        "学生身份证明",
+        "深色折叠伞"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "透明伞",
+      "rule_top3": [
+        "透明伞",
+        "学生身份证明",
+        "数学教材"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "透明伞",
+      "ai_top3": [
+        "透明伞"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 878,
+      "ai_error": null,
+      "ai_rule_top1": "透明伞",
+      "ai_rule_top3": [
+        "透明伞"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "透明伞",
+          "label": 1,
+          "score": 0.95,
+          "reason": "均为透明长柄雨伞，地点同为教学楼A栋，描述高度吻合"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "query": "体育馆看台丢了一件黑色耐克运动外套，L码",
+      "positive_title": "黑色运动外套",
+      "keyword_top1": "夹克",
+      "keyword_top3": [
+        "夹克",
+        "球拍",
+        "运动水壶"
+      ],
+      "keyword_top1_correct": true,
+      "keyword_top3_correct": true,
+      "rule_top1": "夹克",
+      "rule_top3": [
+        "夹克",
+        "球拍",
+        "运动水壶"
+      ],
+      "rule_top1_correct": true,
+      "rule_top3_correct": true,
+      "ai_top1": "夹克",
+      "ai_top3": [
+        "夹克"
+      ],
+      "ai_top1_correct": true,
+      "ai_top3_correct": true,
+      "ai_latency_ms": 1315,
+      "ai_error": null,
+      "ai_rule_top1": "夹克",
+      "ai_rule_top3": [
+        "夹克"
+      ],
+      "ai_rule_top1_correct": true,
+      "ai_rule_top3_correct": true,
+      "ai_matches": [
+        {
+          "id": 3,
+          "title": "夹克",
+          "label": 1,
+          "score": 0.95,
+          "reason": "均为黑色耐克L码外套，地点同为体育馆看台，描述高度吻合"
+        }
+      ]
+    }
+  ]
+}

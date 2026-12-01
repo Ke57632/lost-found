@@ -21,3 +21,7 @@ application-local.yml
 uploads/
 .DS_Store
 Thumbs.db
+
+# Python 实验脚本缓存
+__pycache__/
+*.pyc
