@@ -2,6 +2,8 @@
 
 面向全校师生与平台管理员的失物招领平台。后端 Spring Boot 3 + JPA + Redis，前端 Vue 3（uni-app H5），大屏 ECharts，接入 DeepSeek 大模型做语义匹配，并具备完整的**认领审批 + 线下核销 + 站内消息**闭环。
 
+> 在线演示：<http://101.37.19.33/>（阿里云 ECS，Ubuntu 24.04，2C4G）。管理员演示账号 `admin / 123456`。
+
 ## 1. 功能总览
 
 | 模块 | 说明 |
@@ -49,7 +51,7 @@ LostAndFound-System/
 │   ├── Postman-Collection.json  接口调试集合
 │   ├── 环境搭建报告.md           开发环境与验证记录
 │   └── uml/                     PlantUML 源文件与 PNG 图片
-├── deploy/                  阿里云轻量服务器部署配置（Nginx、systemd、env 模板）
+├── deploy/                  阿里云 ECS 部署配置（Nginx、systemd、env 模板）
 ├── docs/毕业设计报告/          毕业设计中期检查报告
 └── tools/start-env.ps1      一键检查/启动 MySQL、Redis、后端、前端（按需修改路径）
 ```
@@ -216,7 +218,7 @@ npm run dev:h5
 
 ## 8. 构建与部署
 
-> 云服务器部署完整步骤见 [`deploy/README.md`](deploy/README.md)，包含阿里云轻量应用服务器、Ubuntu、JDK 21、MySQL、Redis、Nginx、systemd 和上线检查清单。
+> 云服务器部署完整步骤见 [`deploy/README.md`](deploy/README.md)，包含阿里云 ECS、Ubuntu、JDK 21、MySQL、Redis、Nginx、systemd、安全组和上线检查清单。当前线上环境为阿里云 ECS（Ubuntu 24.04.5 LTS，2 核 4 GB），公网地址 <http://101.37.19.33/>。
 
 ```powershell
 # 后端（本地开发）
