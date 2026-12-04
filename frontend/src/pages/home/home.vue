@@ -53,6 +53,26 @@
     </view>
 
     <view class="wrap">
+      <!-- 移动端快捷入口 -->
+      <view class="mobile-quick">
+        <view class="quick-item" @click="goPublishType('lost')">
+          <text class="quick-icon">😢</text>
+          <text class="quick-label">发布失物</text>
+        </view>
+        <view class="quick-item" @click="goPublishType('found')">
+          <text class="quick-icon">🙌</text>
+          <text class="quick-label">发布拾物</text>
+        </view>
+        <view class="quick-item" @click="goMy">
+          <text class="quick-icon">🤝</text>
+          <text class="quick-label">我的认领</text>
+        </view>
+        <view class="quick-item" @click="goDashboard">
+          <text class="quick-icon">📊</text>
+          <text class="quick-label">数据大屏</text>
+        </view>
+      </view>
+
       <!-- AI 找物 -->
       <view class="ai-card">
         <view class="ai-head">
@@ -316,15 +336,19 @@
         </view>
       </view>
     </view>
+
+    <mobile-tabbar active="home" />
   </view>
 </template>
 
 <script>
 import { api, auth } from '@/utils/request.js'
+import MobileTabBar from '@/components/mobile-tabbar/mobile-tabbar.vue'
 
 const CATEGORIES = ['全部', '证件', '电子产品', '书籍', '钥匙', '运动器材', '其他']
 
 export default {
+  components: { MobileTabBar },
   data() {
     return {
       type: 'lost',
@@ -604,6 +628,16 @@ export default {
         return
       }
       uni.navigateTo({ url: '/pages/publish/publish' })
+    },
+    goPublishType(type) {
+      if (!auth.token || !auth.user) {
+        uni.showToast({ title: '请先登录后再发布', icon: 'none' })
+        uni.navigateTo({
+          url: '/pages/login/login?redirect=' + encodeURIComponent('/pages/publish/publish?type=' + type)
+        })
+        return
+      }
+      uni.navigateTo({ url: '/pages/publish/publish?type=' + type })
     },
     goPublishFound() {
       this.closeDetail()
@@ -1224,5 +1258,162 @@ export default {
   .ai-input-row { flex-direction: column; }
   .ai-btn { margin: 10px 0 0; }
   .ai-modal { padding: 18px 16px 20px; }
+}
+
+/* ===== 移动端 UI ===== */
+.mobile-quick { display: none; }
+
+@media (max-width: 640px) {
+  .page { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 56px;
+    padding: 0 14px;
+  }
+  .brand-icon { margin-right: 6px; font-size: 18px; }
+  .brand-name { font-size: 16px; letter-spacing: 0; }
+  .brand-tag { display: none; }
+  .nav { display: none; }
+  .nav-auth { margin-left: auto; }
+  .login-btn { height: 30px; padding: 0 12px; font-size: 12px; border-radius: 15px; }
+  .nav-user {
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .nav-logout { margin-left: 8px; font-size: 11px; }
+
+  .hero-inner { padding: 24px 14px 22px; text-align: left; }
+  .hero-title { font-size: 23px; letter-spacing: 1px; }
+  .hero-sub { margin-top: 6px; font-size: 11.5px; line-height: 1.55; }
+  .search { height: 44px; margin-top: 16px; padding: 0 5px 0 14px; border-radius: 22px; }
+  .search-input { font-size: 12.5px; }
+  .search-btn { height: 34px; padding: 0 14px; font-size: 12px; border-radius: 17px; }
+  .hero-stats { margin-top: 12px; font-size: 11px; text-align: left; }
+  .stat-num { font-size: 16px; }
+  .stat-dot { margin: 0 8px; }
+
+  .wrap { padding: 14px 12px 0; }
+
+  .mobile-quick {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 68px;
+    background: #ffffff;
+    border: 1px solid #eaeef6;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(31, 36, 48, 0.04);
+  }
+  .quick-icon { font-size: 20px; line-height: 1; }
+  .quick-label { margin-top: 5px; font-size: 10px; color: #5b6474; }
+
+  .ai-card { padding: 14px; border-radius: 14px; }
+  .ai-head { align-items: flex-start; }
+  .ai-avatar { width: 38px; height: 38px; font-size: 20px; border-radius: 10px; }
+  .ai-head-text { margin-left: 10px; }
+  .ai-title { font-size: 14px; }
+  .ai-sub { font-size: 11px; line-height: 1.45; }
+  .ai-badge { display: none; }
+  .ai-input-row { flex-direction: column; margin-top: 10px; }
+  .ai-input { height: 42px; font-size: 13px; }
+  .ai-btn { height: 42px; margin: 8px 0 0; }
+  .ai-examples {
+    margin-top: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .ai-example { flex-shrink: 0; }
+
+  .tabs { gap: 8px; margin-bottom: 10px; }
+  .tab {
+    flex: 1;
+    height: 44px;
+    margin-right: 0;
+    padding: 0 12px;
+    justify-content: center;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-bottom: 12px;
+    padding-bottom: 2px;
+  }
+  .chip { flex-shrink: 0; margin-bottom: 0; padding: 5px 14px; font-size: 12px; }
+  .keyword-pill { flex-shrink: 0; }
+
+  .grid { grid-template-columns: 1fr; gap: 10px; }
+  .card { display: flex; align-items: stretch; }
+  .cover { width: 112px; height: 112px; flex-shrink: 0; }
+  .cover-emoji { font-size: 34px; }
+  .cover-hint { margin-top: 5px; font-size: 10px; }
+  .badge { top: 8px; right: 8px; padding: 2px 7px; font-size: 10px; }
+  .card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    padding: 10px 12px;
+  }
+  .card-top { align-items: flex-start; }
+  .card-title { font-size: 14px; }
+  .card-cat { margin-left: 6px; padding: 1px 6px; font-size: 10px; }
+  .card-loc { margin-top: 6px; font-size: 11px; }
+  .card-bottom { margin-top: auto; padding-top: 7px; }
+  .card-time { font-size: 10px; }
+  .card-link { font-size: 11px; }
+
+  .state { padding: 48px 0; }
+  .pager { flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+  .pager-info { width: 100%; margin-right: 0; text-align: center; }
+  .pager .btn { margin-left: 0; }
+
+  .overlay { padding: 0; align-items: flex-end; }
+  .modal {
+    max-width: 100%;
+    max-height: 92vh;
+    border-radius: 18px 18px 0 0;
+    overflow-y: auto;
+  }
+  .modal-cover { height: 210px; }
+  .modal-body { padding: 16px 16px 22px; }
+  .modal-title { font-size: 19px; }
+  .modal-actions {
+    position: sticky;
+    bottom: 0;
+    padding: 10px 0 0;
+    background: #ffffff;
+  }
+  .modal-actions .btn { flex: 1; margin-left: 8px; }
+  .modal-actions .btn:first-child { margin-left: 0; }
+
+  .ai-modal {
+    max-width: 100%;
+    max-height: 92vh;
+    padding: 18px 16px 22px;
+    border-radius: 18px 18px 0 0;
+    overflow-y: auto;
+  }
+  .ai-result { align-items: flex-start; }
+  .ai-thumb, .ai-thumb-empty { width: 52px; height: 52px; border-radius: 8px; }
+  .ai-result-title { font-size: 13px; }
+  .ai-result-meta, .ai-result-reason { font-size: 11px; }
+  .ai-score { font-size: 10px; }
+  .ai-go { display: none; }
 }
 </style>

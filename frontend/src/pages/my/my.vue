@@ -171,13 +171,17 @@
         </view>
       </view>
     </view>
+
+    <mobile-tabbar active="my" />
   </view>
 </template>
 
 <script>
 import { api, auth } from '@/utils/request.js'
+import MobileTabBar from '@/components/mobile-tabbar/mobile-tabbar.vue'
 
 export default {
+  components: { MobileTabBar },
   data() {
     return {
       active: 'claim',
@@ -565,5 +569,91 @@ export default {
   .profile { padding: 18px; }
   .pair-title { max-width: 120px; }
   .dialog { width: 92%; }
+}
+
+/* ===== 移动端 UI ===== */
+@media (max-width: 640px) {
+  .page { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 56px;
+    padding: 0 12px;
+  }
+  .brand-icon { margin-right: 6px; font-size: 18px; }
+  .brand-name { font-size: 16px; letter-spacing: 0; }
+  .brand-tag { display: none; }
+  .nav { display: none; }
+  .back-btn {
+    height: 30px;
+    padding: 0 10px;
+    margin-right: 8px;
+    font-size: 12px;
+    border-radius: 15px;
+  }
+
+  .wrap { padding: 12px 12px 0; }
+
+  .profile { padding: 16px; border-radius: 14px; }
+  .avatar { width: 48px; height: 48px; margin-right: 12px; font-size: 20px; }
+  .profile-name { font-size: 17px; }
+  .profile-meta { margin-top: 4px; font-size: 11px; }
+  .unread-pill { padding: 6px 10px; font-size: 11px; white-space: nowrap; }
+
+  .tabs { flex-wrap: wrap; gap: 6px; margin: 14px 0 10px; }
+  .tab { margin-right: 0; padding: 8px 12px; font-size: 12px; }
+  .tabs-spacer { display: none; }
+  .refresh { margin-left: auto; font-size: 12px; }
+
+  .card { padding: 14px; margin-bottom: 10px; border-radius: 12px; }
+  .card-head { align-items: flex-start; gap: 8px; }
+  .pair { flex-wrap: wrap; }
+  .pair-title { max-width: 100%; font-size: 14px; }
+  .pair-arrow { margin: 0 6px; }
+  .state { padding: 3px 8px; font-size: 11px; }
+  .meta { margin-top: 8px; font-size: 11px; line-height: 1.6; }
+  .role-line { gap: 4px; margin-top: 8px; }
+  .party { margin-right: 8px; font-size: 11px; }
+  .desc { margin-top: 10px; padding: 9px 10px; font-size: 12px; }
+  .remark { font-size: 11px; }
+  .verify-box {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .verify-code { font-size: 22px; letter-spacing: 4px; }
+  .verify-tip { font-size: 11px; }
+  .done-line { font-size: 11px; }
+  .actions { flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn { margin-right: 0; }
+  .waiting { font-size: 11px; }
+
+  .notice { padding: 12px; }
+  .notice-icon { width: 34px; height: 34px; margin-right: 10px; font-size: 16px; }
+  .notice-head { align-items: flex-start; gap: 6px; }
+  .notice-title { font-size: 13px; }
+  .notice-time { font-size: 10px; white-space: nowrap; }
+  .notice-content { margin-top: 5px; font-size: 12px; line-height: 1.55; }
+  .notice-tools { margin-bottom: 8px; }
+  .notice-count { font-size: 11px; }
+  .link { font-size: 12px; }
+
+  .empty { padding: 42px 0; }
+  .empty-icon { font-size: 36px; }
+  .empty-title { font-size: 15px; }
+  .empty-sub { font-size: 12px; }
+
+  .mask { align-items: flex-end; }
+  .dialog {
+    width: 100%;
+    max-height: 88vh;
+    border-radius: 16px 16px 0 0;
+    overflow-y: auto;
+  }
+  .dialog-body { padding: 16px; }
+  .dialog-foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
 }
 </style>

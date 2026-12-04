@@ -395,4 +395,60 @@ export default {
   backdrop-filter: blur(6px);
 }
 .back-float:hover { color: #2f6fed; border-color: #b9cdf5; }
+
+/* ===== 移动端 UI ===== */
+@media (max-width: 640px) {
+  .login-page {
+    display: block;
+    height: auto;
+    min-height: 100vh;
+    padding: 0;
+    background: #f5f7fb;
+  }
+
+  .back-float {
+    top: 14px;
+    left: 14px;
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12px;
+    border-radius: 15px;
+  }
+
+  .login-card {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .login-left {
+    width: 100%;
+    padding: 76px 22px 30px;
+    border-radius: 0 0 24px 24px;
+    background: linear-gradient(150deg, #2f6fed 0%, #1b46a8 62%, #12306f 100%);
+  }
+  .left-title { font-size: 24px; line-height: 1.35; }
+  .left-sub { margin-top: 8px; font-size: 9px; letter-spacing: 1px; }
+  .left-list { display: none; }
+
+  .login-right {
+    position: relative;
+    margin-top: -16px;
+    padding: 24px 22px calc(32px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    border-radius: 24px 24px 0 0;
+  }
+  .tabs { margin-bottom: 18px; }
+  .tab { padding: 8px 0 10px; font-size: 14px; }
+  .form-title { font-size: 20px; }
+  .form-sub { margin: 6px 0 18px; font-size: 11px; }
+  .field { height: 46px; margin-bottom: 12px; }
+  .field-input { font-size: 14px; }
+  .login-btn { height: 48px; font-size: 15px; }
+  .hint { margin-top: 14px; font-size: 11px; line-height: 1.7; }
+  .student-entry { font-size: 12px; }
+}
 </style>

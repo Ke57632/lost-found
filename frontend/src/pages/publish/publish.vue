@@ -220,11 +220,14 @@
         </view>
       </view>
     </view>
+
+    <mobile-tabbar active="publish" />
   </view>
 </template>
 
 <script>
 import { api, auth, BASE_URL } from '@/utils/request.js'
+import MobileTabBar from '@/components/mobile-tabbar/mobile-tabbar.vue'
 
 const CATEGORIES = ['证件', '电子产品', '书籍', '钥匙', '其他']
 
@@ -241,6 +244,7 @@ function nowParts() {
 }
 
 export default {
+  components: { MobileTabBar },
   data() {
     const t = nowParts()
     return {
@@ -865,5 +869,81 @@ export default {
   .form-row.two .col:first-child { margin-right: 0; }
   .form-row.two .col { margin-bottom: 18px; }
   .brand-tag { display: none; }
+}
+
+/* ===== 移动端 UI ===== */
+@media (max-width: 640px) {
+  .page { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 56px;
+    padding: 0 12px;
+  }
+  .brand-icon { margin-right: 6px; font-size: 18px; }
+  .brand-name { font-size: 16px; letter-spacing: 0; }
+  .brand-tag { display: none; }
+  .nav { display: none; }
+  .back-btn {
+    height: 30px;
+    padding: 0 10px;
+    margin-right: 8px;
+    font-size: 12px;
+    border-radius: 15px;
+  }
+
+  .wrap { padding: 12px 12px 0; }
+  .card { padding: 16px; margin-bottom: 12px; border-radius: 14px; }
+  .card-title { font-size: 15px; }
+  .muted { font-size: 12px; }
+
+  .account { margin-top: 10px; }
+  .avatar { width: 42px; height: 42px; font-size: 17px; }
+  .account-name { font-size: 14px; }
+  .account-meta { font-size: 11px; }
+  .account-link { font-size: 12px; }
+  .account-empty { font-size: 13px; }
+  .tip { font-size: 11px; line-height: 1.55; }
+
+  .tabs { gap: 8px; margin-bottom: 12px; }
+  .tab {
+    height: 46px;
+    margin-right: 0;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+
+  .form-row { margin-bottom: 16px; }
+  .form-row.two { display: block; }
+  .form-row.two .col:first-child { margin-right: 0; }
+  .form-row.two .col { margin-bottom: 16px; }
+  .label { margin-bottom: 7px; font-size: 12px; }
+  .input { height: 44px; font-size: 13px; }
+  .textarea { height: 110px; font-size: 13px; }
+  .time-row { gap: 8px; }
+  .picker { margin-right: 0; padding: 11px 12px; font-size: 13px; }
+  .upload-btn, .thumb, .thumb-img { width: 100px; }
+  .upload-btn { height: 72px; }
+  .thumb, .thumb-img { height: 72px; }
+  .submit { height: 48px; font-size: 14px; }
+  .form-tip { font-size: 11px; line-height: 1.5; }
+
+  .result .ok { font-size: 18px; }
+  .res-sub { font-size: 12px; line-height: 1.6; }
+  .match-list { margin-top: 14px; }
+  .match { padding: 12px 14px; }
+  .m-title { font-size: 14px; }
+  .m-score { font-size: 16px; }
+  .m-meta { font-size: 11px; line-height: 1.5; }
+  .m-reason { font-size: 12px; }
+  .m-actions { margin-top: 8px; justify-content: flex-start; }
+  .res-actions { flex-wrap: wrap; gap: 8px; }
+  .res-actions .btn { margin-right: 0; }
+
+  .mine-row { align-items: flex-start; gap: 8px; }
+  .mine-title { font-size: 13px; }
+  .mine-meta { font-size: 11px; line-height: 1.5; }
 }
 </style>
