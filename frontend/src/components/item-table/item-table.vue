@@ -37,8 +37,8 @@
       </view>
 
       <view v-for="row in rows" :key="row.id" class="tr">
-        <view class="td w-id">{{ row.id }}</view>
-        <view class="td w-img">
+        <view class="td w-id" data-label="ID">{{ row.id }}</view>
+        <view class="td w-img" data-label="图片">
           <image
             v-if="row.imageUrl"
             :src="row.imageUrl"
@@ -48,14 +48,14 @@
           />
           <text v-else class="no-img">无</text>
         </view>
-        <view class="td flex-title ellipsis">{{ row.title }}</view>
-        <view class="td w-cat">{{ row.category }}</view>
-        <view class="td flex-loc ellipsis">{{ row.location }}</view>
-        <view class="td w-time">{{ row.lostTime || row.foundTime }}</view>
-        <view class="td w-state">
+        <view class="td flex-title ellipsis" data-label="物品名称">{{ row.title }}</view>
+        <view class="td w-cat" data-label="类别">{{ row.category }}</view>
+        <view class="td flex-loc ellipsis" data-label="地点">{{ row.location }}</view>
+        <view class="td w-time" :data-label="type === 'lost' ? '丢失时间' : '拾取时间'">{{ row.lostTime || row.foundTime }}</view>
+        <view class="td w-state" data-label="状态">
           <text :class="['tag', 'tag-s' + row.status]">{{ statusText(row.status) }}</text>
         </view>
-        <view class="td w-create">{{ row.createTime }}</view>
+        <view class="td w-create" data-label="发布时间">{{ row.createTime }}</view>
         <view class="td w-ops">
           <text class="link" @click="openDetail(row)">详情</text>
           <text class="link" @click="chooseStatus(row)">状态</text>

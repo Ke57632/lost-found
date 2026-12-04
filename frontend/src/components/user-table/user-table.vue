@@ -24,16 +24,16 @@
       </view>
 
       <view v-for="row in rows" :key="row.id" class="tr">
-        <view class="td w-id">{{ row.id }}</view>
-        <view class="td w-name">{{ row.nickname }}</view>
-        <view class="td flex1 ellipsis">{{ row.username || row.openid || '-' }}</view>
-        <view class="td w-role">
+        <view class="td w-id" data-label="ID">{{ row.id }}</view>
+        <view class="td w-name" data-label="昵称">{{ row.nickname }}</view>
+        <view class="td flex1 ellipsis" data-label="账号">{{ row.username || row.openid || '-' }}</view>
+        <view class="td w-role" data-label="角色">
           <text :class="['tag', row.role === 1 ? 'tag-admin' : 'tag-user']">
             {{ row.role === 1 ? '管理员' : '普通用户' }}
           </text>
         </view>
-        <view class="td w-phone">{{ row.phone || '-' }}</view>
-        <view class="td w-time">{{ row.createTime }}</view>
+        <view class="td w-phone" data-label="手机号">{{ row.phone || '-' }}</view>
+        <view class="td w-time" data-label="注册时间">{{ row.createTime }}</view>
       </view>
 
       <view v-if="!loading && !rows.length" class="empty">暂无用户</view>

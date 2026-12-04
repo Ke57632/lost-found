@@ -73,6 +73,16 @@
         </view>
       </view>
 
+      <!-- 管理员移动端入口 -->
+      <view v-if="isAdmin" class="mobile-admin-entry" @click="goAdmin">
+        <view class="mobile-admin-icon">🛠️</view>
+        <view class="mobile-admin-text">
+          <text class="mobile-admin-title">后台管理</text>
+          <text class="mobile-admin-desc">数据概览 · 审核 · 用户管理</text>
+        </view>
+        <text class="mobile-admin-arrow">→</text>
+      </view>
+
       <!-- AI 找物 -->
       <view class="ai-card">
         <view class="ai-head">
@@ -1262,6 +1272,7 @@ export default {
 
 /* ===== 移动端 UI ===== */
 .mobile-quick { display: none; }
+.mobile-admin-entry { display: none; }
 
 @media (max-width: 640px) {
   .page { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
@@ -1319,6 +1330,34 @@ export default {
   }
   .quick-icon { font-size: 20px; line-height: 1; }
   .quick-label { margin-top: 5px; font-size: 10px; color: #5b6474; }
+
+  .mobile-admin-entry {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #1f4fa8 0%, #2f6fed 58%, #4b8bff 100%);
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(47, 111, 237, 0.24);
+  }
+  .mobile-admin-entry:active { opacity: 0.9; }
+  .mobile-admin-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    margin-right: 10px;
+    font-size: 20px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 11px;
+  }
+  .mobile-admin-text { display: flex; flex-direction: column; min-width: 0; }
+  .mobile-admin-title { font-size: 14px; font-weight: 600; letter-spacing: 0.5px; }
+  .mobile-admin-desc { margin-top: 2px; font-size: 10.5px; color: rgba(255, 255, 255, 0.72); }
+  .mobile-admin-arrow { margin-left: auto; font-size: 18px; color: rgba(255, 255, 255, 0.82); }
 
   .ai-card { padding: 14px; border-radius: 14px; }
   .ai-head { align-items: flex-start; }

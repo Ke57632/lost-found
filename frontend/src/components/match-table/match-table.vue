@@ -22,23 +22,23 @@
       </view>
 
       <view v-for="row in rows" :key="row.id" class="tr">
-        <view class="td w-id">{{ row.id }}</view>
-        <view class="td w-time">{{ row.createTime }}</view>
-        <view class="td flex1 ellipsis">{{ row.lostTitle }}</view>
-        <view class="td flex1 ellipsis">{{ row.foundTitle }}</view>
-        <view class="td w-score">
+        <view class="td w-id" data-label="ID">{{ row.id }}</view>
+        <view class="td w-time" data-label="匹配时间">{{ row.createTime }}</view>
+        <view class="td flex1 ellipsis" data-label="失物信息">{{ row.lostTitle }}</view>
+        <view class="td flex1 ellipsis" data-label="拾物信息">{{ row.foundTitle }}</view>
+        <view class="td w-score" data-label="置信度">
           <view class="progress">
             <view class="progress-inner" :style="{ width: percent(row.score) }"></view>
           </view>
           <text class="percent-text">{{ percent(row.score) }}</text>
         </view>
-        <view class="td flex-reason ellipsis">{{ row.reason }}</view>
-        <view class="td w-type">
+        <view class="td flex-reason ellipsis" data-label="匹配理由">{{ row.reason }}</view>
+        <view class="td w-type" data-label="来源">
           <text :class="['tag', row.matchType === 1 ? 'tag-ai' : 'tag-rule']">
             {{ row.matchType === 1 ? 'AI 匹配' : '规则兜底' }}
           </text>
         </view>
-        <view class="td w-state">
+        <view class="td w-state" data-label="状态">
           <text :class="['tag', 'tag-s' + row.status]">{{ statusText(row.status) }}</text>
         </view>
         <view class="td w-ops">

@@ -22,19 +22,19 @@
       </view>
 
       <view v-for="row in rows" :key="row.id" class="tr">
-        <view class="td w-id">{{ row.id }}</view>
-        <view class="td flex1 ellipsis">
+        <view class="td w-id" data-label="ID">{{ row.id }}</view>
+        <view class="td flex1 ellipsis" data-label="失物">
           <text class="title">{{ row.lostTitle }}</text>
           <text class="meta">{{ row.category }} · {{ row.location }}</text>
         </view>
-        <view class="td flex1 ellipsis">{{ row.foundTitle }}</view>
-        <view class="td w-user">{{ row.claimantName }}</view>
-        <view class="td w-user">{{ row.keeperName }}</view>
-        <view class="td w-time">{{ row.createTime }}</view>
-        <view class="td w-state">
+        <view class="td flex1 ellipsis" data-label="拾物">{{ row.foundTitle }}</view>
+        <view class="td w-user" data-label="认领人">{{ row.claimantName }}</view>
+        <view class="td w-user" data-label="拾主">{{ row.keeperName }}</view>
+        <view class="td w-time" data-label="申请时间">{{ row.createTime }}</view>
+        <view class="td w-state" data-label="状态">
           <text :class="['tag', 'tag-s' + row.status]">{{ statusText(row.status) }}</text>
         </view>
-        <view class="td w-code">
+        <view class="td w-code" data-label="核销码">
           <text v-if="row.verifyCode" class="code">{{ row.verifyCode }}</text>
           <text v-else class="muted">-</text>
         </view>
