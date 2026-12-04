@@ -111,7 +111,7 @@ export default {
       mode: 'login',
       loading: false,
       redirect: '',
-      loginForm: { username: 'admin', password: '123456' },
+      loginForm: { username: '', password: '' },
       regForm: { username: '', nickname: '', phone: '', password: '', confirm: '' }
     }
   },
