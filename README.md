@@ -52,7 +52,7 @@ LostAndFound-System/
 │   ├── 环境搭建报告.md           开发环境与验证记录
 │   └── uml/                     PlantUML 源文件与 PNG 图片
 ├── deploy/                  阿里云 ECS 部署配置（Nginx、systemd、env 模板）
-├── docs/毕业设计报告/          毕业设计中期检查报告
+├── docs/毕业设计报告/          毕业设计论文、答辩 PPT、中期检查报告
 └── tools/start-env.ps1      一键检查/启动 MySQL、Redis、后端、前端（按需修改路径）
 ```
 
@@ -270,4 +270,6 @@ npm run build:h5
 | 环境搭建报告 | `backend/src/main/java/com/campus/docs/环境搭建报告.md` |
 | 接口调试集合 | `backend/src/main/java/com/campus/docs/Postman-Collection.json` |
 | UML 图 | `backend/src/main/java/com/campus/docs/uml/` |
+| 毕业设计论文 | `docs/毕业设计报告/校园失物招领智能匹配系统-毕业设计论文.docx` |
+| 答辩 PPT | `docs/毕业设计报告/校园失物招领智能匹配系统-答辩PPT.pptx` |
 | 毕业设计中期检查报告 | `docs/毕业设计报告/校园失物招领智能匹配系统-毕业设计中期检查报告.docx` |
