@@ -8,6 +8,7 @@
     >
       <view class="tab-icon-wrap">
         <text class="tab-icon">{{ item.icon }}</text>
+        <text v-if="item.key === 'my' && unread > 0" class="tab-badge">{{ unreadText }}</text>
       </view>
       <text class="tab-label">{{ item.label }}</text>
     </view>
@@ -21,6 +22,15 @@ export default {
     active: {
       type: String,
       default: 'home'
+    },
+    unread: {
+      type: Number,
+      default: 0
+    }
+  },
+  computed: {
+    unreadText() {
+      return this.unread > 99 ? '99+' : String(this.unread)
     }
   },
   data() {
@@ -81,6 +91,7 @@ export default {
   }
 
   .tab-icon-wrap {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -88,6 +99,24 @@ export default {
     height: 26px;
     font-size: 18px;
     line-height: 1;
+  }
+
+  .tab-badge {
+    position: absolute;
+    top: -7px;
+    right: -10px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    font-size: 9px;
+    line-height: 16px;
+    font-weight: 600;
+    text-align: center;
+    color: #ffffff;
+    background: #e5484d;
+    border: 1px solid #ffffff;
+    border-radius: 8px;
   }
 
   .tab-label {

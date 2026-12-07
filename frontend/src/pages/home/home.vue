@@ -10,9 +10,8 @@
       <view class="nav">
         <text class="nav-link on" @click="goHome">首页</text>
         <text class="nav-link" @click="goPublish">发布</text>
-        <text class="nav-link" @click="goMy">我的</text>
-        <text v-if="currentUser" class="nav-link nav-msg-link" @click="goMyNotice">
-          消息
+        <text class="nav-link nav-my" @click="goMy">
+          我的
           <text v-if="unread > 0" class="nav-badge">{{ unreadText }}</text>
         </text>
         <text class="nav-link" @click="goDashboard">数据大屏</text>
@@ -21,10 +20,6 @@
       <view class="nav-auth">
         <view v-if="!currentUser" class="login-btn" @click="goLogin">登录 / 注册</view>
         <template v-else>
-          <view class="nav-bell" @click="goMyNotice">
-            <text class="nav-bell-icon">🔔</text>
-            <text v-if="unread > 0" class="nav-bell-badge">{{ unreadText }}</text>
-          </view>
           <text class="nav-user" @click="goMy">👤 {{ currentUser.nickname || currentUser.username }}</text>
           <text class="nav-logout" @click="logout">退出</text>
         </template>
@@ -365,7 +360,7 @@
       </view>
     </view>
 
-    <mobile-tabbar active="home" />
+    <mobile-tabbar active="home" :unread="unread" />
   </view>
 </template>
 
@@ -775,7 +770,7 @@ export default {
 }
 .nav-link:hover { color: #2f6fed; }
 .nav-link.on { color: #2f6fed; font-weight: 600; }
-.nav-msg-link { display: inline-flex; align-items: center; }
+.nav-my { display: inline-flex; align-items: center; }
 .nav-badge {
   display: inline-block;
   min-width: 17px;
@@ -791,7 +786,6 @@ export default {
   background: #e5484d;
   border-radius: 9px;
 }
-.nav-bell { display: none; }
 .nav-auth { display: flex; align-items: center; margin-left: 20px; }
 .login-btn {
   height: 34px;
@@ -1390,37 +1384,6 @@ export default {
   .brand-tag { display: none; }
   .nav { display: none; }
   .nav-auth { margin-left: auto; }
-  .nav-bell {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    margin-right: 6px;
-    font-size: 16px;
-    background: #f5f7fb;
-    border: 1px solid #eaeef6;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .nav-bell-badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    box-sizing: border-box;
-    font-size: 9px;
-    line-height: 16px;
-    font-weight: 600;
-    text-align: center;
-    color: #ffffff;
-    background: #e5484d;
-    border: 1px solid #ffffff;
-    border-radius: 8px;
-  }
   .login-btn { height: 30px; padding: 0 12px; font-size: 12px; border-radius: 15px; }
   .nav-user {
     max-width: 96px;

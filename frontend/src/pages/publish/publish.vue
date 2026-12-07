@@ -221,7 +221,7 @@
       </view>
     </view>
 
-    <mobile-tabbar active="publish" />
+    <mobile-tabbar active="publish" :unread="unread" />
   </view>
 </template>
 
@@ -250,6 +250,7 @@ export default {
     return {
       currentUser: null,
       userId: null,
+      unread: 0,
       type: 'lost',
       categories: CATEGORIES,
       date: t.date,
@@ -297,12 +298,23 @@ export default {
     this.currentUser = user
     this.userId = user.id
     this.loadMine()
+    this.loadUnread()
   },
   onShow() {
     this.currentUser = auth.token ? auth.user : null
     if (this.currentUser) this.userId = this.currentUser.id
+    this.loadUnread()
   },
   methods: {
+    async loadUnread() {
+      if (!this.userId) return
+      try {
+        const data = await api.unreadCount(this.userId, true)
+        this.unread = (data && data.count) || 0
+      } catch (e) {
+        /* 静默失败，不打断发布流程 */
+      }
+    },
     switchType(type) {
       if (this.type === type) return
       this.type = type

@@ -172,7 +172,7 @@
       </view>
     </view>
 
-    <mobile-tabbar active="my" />
+    <mobile-tabbar active="my" :unread="unread" />
   </view>
 </template>
 
