@@ -139,14 +139,17 @@ export const api = {
   // 站内消息
   notifications: (userId, params) =>
     request({ url: '/api/notification', data: { userId, ...(params || {}) } }),
-  unreadCount: (userId) => request({ url: '/api/notification/unread', data: { userId } }),
+  unreadCount: (userId, silent = false) =>
+    request({ url: '/api/notification/unread', data: { userId }, silent }),
   readNotification: (id, userId) =>
     request({ url: '/api/notification/' + id + '/read?userId=' + encodeURIComponent(userId), method: 'PUT' }),
   readAllNotifications: (userId) =>
     request({ url: '/api/notification/read-all?userId=' + encodeURIComponent(userId), method: 'PUT' }),
 
   // 用户
-  userList: (params) => request({ url: '/api/admin/user', data: params })
+  userList: (params) => request({ url: '/api/admin/user', data: params }),
+  createUser: (data) => request({ url: '/api/admin/user', method: 'POST', data }),
+  deleteUser: (id) => request({ url: '/api/admin/user/' + id, method: 'DELETE' })
 }
 
 /** 登录态（本地存储） */

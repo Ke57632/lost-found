@@ -19,6 +19,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByUsername(String username);
 
+    long countByRole(Integer role);
+
     /** 后台管理：昵称 / 账号 / openid 模糊搜索 */
     @Query("""
             SELECT u FROM User u

@@ -1,6 +1,7 @@
 package com.campus.lostfound.service;
 
 import com.campus.lostfound.common.PageResult;
+import com.campus.lostfound.dto.AdminUserDTO;
 import com.campus.lostfound.dto.RecentMatchVO;
 import com.campus.lostfound.entity.ItemFound;
 import com.campus.lostfound.entity.ItemLost;
@@ -21,4 +22,8 @@ public interface AdminService {
     void updateMatchStatus(Long id, Integer status);
 
     PageResult<User> pageUser(int page, int size, String keyword);
+
+    User createUser(AdminUserDTO dto);
+
+    void deleteUser(Long id, Long currentUserId);
 }

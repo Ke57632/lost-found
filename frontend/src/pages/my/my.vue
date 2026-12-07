@@ -209,7 +209,7 @@ export default {
       return this.user.role === 1
     }
   },
-  onLoad() {
+  onLoad(options) {
     const user = auth.user
     if (!auth.token || !user) {
       uni.showToast({ title: '请先登录', icon: 'none' })
@@ -217,6 +217,7 @@ export default {
       return
     }
     this.user = user
+    if (options && options.tab === 'notice') this.active = 'notice'
     this.loadAll()
     this.timer = setInterval(this.loadUnread, 20000)
   },
@@ -248,7 +249,7 @@ export default {
     },
     async loadUnread() {
       try {
-        const data = await api.unreadCount(this.user.id)
+        const data = await api.unreadCount(this.user.id, true)
         this.unread = data.count || 0
       } catch (e) {
         /* 忽略 */

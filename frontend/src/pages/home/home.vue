@@ -11,12 +11,20 @@
         <text class="nav-link on" @click="goHome">首页</text>
         <text class="nav-link" @click="goPublish">发布</text>
         <text class="nav-link" @click="goMy">我的</text>
+        <text v-if="currentUser" class="nav-link nav-msg-link" @click="goMyNotice">
+          消息
+          <text v-if="unread > 0" class="nav-badge">{{ unreadText }}</text>
+        </text>
         <text class="nav-link" @click="goDashboard">数据大屏</text>
         <text v-if="isAdmin" class="nav-link" @click="goAdmin">后台管理</text>
       </view>
       <view class="nav-auth">
         <view v-if="!currentUser" class="login-btn" @click="goLogin">登录 / 注册</view>
         <template v-else>
+          <view class="nav-bell" @click="goMyNotice">
+            <text class="nav-bell-icon">🔔</text>
+            <text v-if="unread > 0" class="nav-bell-badge">{{ unreadText }}</text>
+          </view>
           <text class="nav-user" @click="goMy">👤 {{ currentUser.nickname || currentUser.username }}</text>
           <text class="nav-logout" @click="logout">退出</text>
         </template>
@@ -71,6 +79,16 @@
           <text class="quick-icon">📊</text>
           <text class="quick-label">数据大屏</text>
         </view>
+      </view>
+
+      <!-- 未读消息提示 -->
+      <view v-if="currentUser && unread > 0" class="unread-tip" @click="goMyNotice">
+        <view class="unread-tip-icon">🔔</view>
+        <view class="unread-tip-main">
+          <view class="unread-tip-title">你有 {{ unread }} 条未读消息</view>
+          <view class="unread-tip-sub">匹配结果、认领审批和核销进度都在这里提醒你</view>
+        </view>
+        <text class="unread-tip-arrow">查看 →</text>
       </view>
 
       <!-- 管理员移动端入口 -->
@@ -382,6 +400,8 @@ export default {
       submitting: false,
       claimedFoundIds: [],
       currentUser: null,
+      unread: 0,
+      unreadTimer: null,
       aiQuery: '',
       aiExamples: [
         '昨天在图书馆丢了一把黑色雨伞',
@@ -402,15 +422,27 @@ export default {
     claimDone() {
       if (!this.detail) return false
       return this.claimedFoundIds.indexOf(this.detail.id) > -1
+    },
+    unreadText() {
+      return this.unread > 99 ? '99+' : String(this.unread)
     }
   },
   onLoad() {
     this.refreshUser()
     this.fetchList()
     this.loadStats()
+    this.loadUnread()
+    this.unreadTimer = setInterval(this.loadUnread, 30000)
   },
   onShow() {
     this.refreshUser()
+    this.loadUnread()
+  },
+  onUnload() {
+    if (this.unreadTimer) {
+      clearInterval(this.unreadTimer)
+      this.unreadTimer = null
+    }
   },
   methods: {
     user() {
@@ -418,6 +450,19 @@ export default {
     },
     refreshUser() {
       this.currentUser = auth.token ? auth.user : null
+      if (!this.currentUser) this.unread = 0
+    },
+    async loadUnread() {
+      if (!auth.token || !this.currentUser) {
+        this.unread = 0
+        return
+      }
+      try {
+        const data = await api.unreadCount(this.currentUser.id, true)
+        this.unread = (data && data.count) || 0
+      } catch (e) {
+        /* 静默失败，不打断首页浏览 */
+      }
     },
     statusText(s, t) {
       if ((t || this.type) === 'lost') {
@@ -660,6 +705,13 @@ export default {
       }
       uni.navigateTo({ url: '/pages/my/my' })
     },
+    goMyNotice() {
+      if (!auth.token) {
+        uni.navigateTo({ url: '/pages/login/login' })
+        return
+      }
+      uni.navigateTo({ url: '/pages/my/my?tab=notice' })
+    },
     goDashboard() {
       uni.navigateTo({ url: '/pages/dashboard/dashboard' })
     },
@@ -678,6 +730,7 @@ export default {
           if (auth.token) api.logout().catch(() => {})
           auth.logout()
           this.currentUser = null
+          this.unread = 0
           uni.showToast({ title: '已退出登录', icon: 'none' })
         }
       })
@@ -722,6 +775,23 @@ export default {
 }
 .nav-link:hover { color: #2f6fed; }
 .nav-link.on { color: #2f6fed; font-weight: 600; }
+.nav-msg-link { display: inline-flex; align-items: center; }
+.nav-badge {
+  display: inline-block;
+  min-width: 17px;
+  height: 17px;
+  margin-left: 5px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  font-size: 10px;
+  line-height: 17px;
+  font-weight: 600;
+  text-align: center;
+  color: #ffffff;
+  background: #e5484d;
+  border-radius: 9px;
+}
+.nav-bell { display: none; }
 .nav-auth { display: flex; align-items: center; margin-left: 20px; }
 .login-btn {
   height: 34px;
@@ -792,6 +862,37 @@ export default {
 
 /* ===== 内容区 ===== */
 .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 20px 0; }
+
+/* ===== 未读消息提示 ===== */
+.unread-tip {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  background: linear-gradient(90deg, #fff8eb, #fffdf8);
+  border: 1px solid #fde7bf;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(180, 120, 0, 0.06);
+}
+.unread-tip:active { opacity: 0.9; }
+.unread-tip-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 12px;
+  font-size: 18px;
+  background: #fff1d6;
+  border: 1px solid #fbe1b2;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.unread-tip-main { flex: 1; min-width: 0; }
+.unread-tip-title { font-size: 14px; font-weight: 600; color: #8a5a00; }
+.unread-tip-sub { margin-top: 2px; font-size: 12px; color: #9a7b45; }
+.unread-tip-arrow { margin-left: 10px; font-size: 12px; color: #b7791f; white-space: nowrap; }
 
 /* ===== AI 找物 ===== */
 .ai-card {
@@ -1289,6 +1390,37 @@ export default {
   .brand-tag { display: none; }
   .nav { display: none; }
   .nav-auth { margin-left: auto; }
+  .nav-bell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-right: 6px;
+    font-size: 16px;
+    background: #f5f7fb;
+    border: 1px solid #eaeef6;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .nav-bell-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    font-size: 9px;
+    line-height: 16px;
+    font-weight: 600;
+    text-align: center;
+    color: #ffffff;
+    background: #e5484d;
+    border: 1px solid #ffffff;
+    border-radius: 8px;
+  }
   .login-btn { height: 30px; padding: 0 12px; font-size: 12px; border-radius: 15px; }
   .nav-user {
     max-width: 96px;
@@ -1310,6 +1442,12 @@ export default {
   .stat-dot { margin: 0 8px; }
 
   .wrap { padding: 14px 12px 0; }
+
+  .unread-tip { margin-bottom: 10px; padding: 11px 12px; border-radius: 12px; }
+  .unread-tip-icon { width: 32px; height: 32px; margin-right: 9px; font-size: 16px; border-radius: 9px; }
+  .unread-tip-title { font-size: 13px; }
+  .unread-tip-sub { font-size: 10.5px; line-height: 1.45; }
+  .unread-tip-arrow { margin-left: 6px; font-size: 11px; }
 
   .mobile-quick {
     display: grid;

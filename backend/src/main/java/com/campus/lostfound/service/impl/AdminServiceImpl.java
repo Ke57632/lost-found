@@ -2,18 +2,22 @@ package com.campus.lostfound.service.impl;
 
 import com.campus.lostfound.common.BusinessException;
 import com.campus.lostfound.common.PageResult;
+import com.campus.lostfound.dto.AdminUserDTO;
 import com.campus.lostfound.dto.RecentMatchVO;
 import com.campus.lostfound.entity.ItemFound;
 import com.campus.lostfound.entity.ItemLost;
 import com.campus.lostfound.entity.MatchRecord;
 import com.campus.lostfound.entity.User;
+import com.campus.lostfound.repository.ClaimRecordRepository;
 import com.campus.lostfound.repository.ItemFoundRepository;
 import com.campus.lostfound.repository.ItemLostRepository;
 import com.campus.lostfound.repository.MatchRecordRepository;
+import com.campus.lostfound.repository.NotificationRepository;
 import com.campus.lostfound.repository.UserRepository;
 import com.campus.lostfound.service.AdminService;
 import com.campus.lostfound.service.DashboardService;
 import com.campus.lostfound.service.NotificationService;
+import com.campus.lostfound.utils.PasswordUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -36,6 +40,8 @@ public class AdminServiceImpl implements AdminService {
     private final ItemFoundRepository foundRepo;
     private final MatchRecordRepository matchRepo;
     private final UserRepository userRepo;
+    private final ClaimRecordRepository claimRepo;
+    private final NotificationRepository notificationRepo;
     private final DashboardService dashboardService;
     private final NotificationService notificationService;
 
@@ -178,5 +184,50 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public PageResult<User> pageUser(int page, int size, String keyword) {
         return PageResult.of(userRepo.search(clean(keyword), pageable(page, size, "id")));
+    }
+
+    @Override
+    @Transactional
+    public User createUser(AdminUserDTO dto) {
+        String username = dto.getUsername().trim();
+        if (userRepo.existsByUsername(username)) {
+            throw new BusinessException("账号已存在，请换一个");
+        }
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(PasswordUtils.encode(dto.getPassword()));
+        user.setNickname(dto.getNickname().trim());
+        user.setPhone(clean(dto.getPhone()));
+        user.setRole(dto.getRole());
+        User saved = userRepo.save(user);
+        log.info("后台新增用户 id={}, username={}, role={}", saved.getId(), saved.getUsername(), saved.getRole());
+        return saved;
+    }
+
+    @Override
+    @Transactional
+    public void deleteUser(Long id, Long currentUserId) {
+        User user = userRepo.findById(id)
+                .orElseThrow(() -> new BusinessException(404, "用户不存在"));
+        if (currentUserId != null && currentUserId.equals(id)) {
+            throw new BusinessException("不能删除当前登录账号");
+        }
+        if (Integer.valueOf(1).equals(user.getRole()) && userRepo.countByRole(1) <= 1) {
+            throw new BusinessException("系统至少需要保留一个管理员账号");
+        }
+
+        // 先清理与用户关联的匹配、认领、站内消息和发布记录，避免留下孤儿数据
+        List<ItemLost> losts = lostRepo.findByUserIdOrderByCreateTimeDesc(id);
+        List<ItemFound> founds = foundRepo.findByUserIdOrderByCreateTimeDesc(id);
+        losts.forEach(l -> matchRepo.deleteByLostId(l.getId()));
+        founds.forEach(f -> matchRepo.deleteByFoundId(f.getId()));
+        claimRepo.deleteByUserId(id);
+        notificationRepo.deleteByUserId(id);
+        lostRepo.deleteAll(losts);
+        foundRepo.deleteAll(founds);
+        userRepo.delete(user);
+
+        dashboardService.evictCache();
+        log.info("后台删除用户 id={}, username={}", id, user.getUsername());
     }
 }

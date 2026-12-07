@@ -4,6 +4,7 @@ import com.campus.lostfound.entity.ClaimRecord;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -19,6 +20,10 @@ public interface ClaimRecordRepository extends JpaRepository<ClaimRecord, Long> 
     Optional<ClaimRecord> findFirstByLostIdAndFoundId(Long lostId, Long foundId);
 
     long countByStatus(Integer status);
+
+    @Modifying
+    @Query("DELETE FROM ClaimRecord c WHERE c.claimantId = :userId OR c.keeperId = :userId")
+    int deleteByUserId(@Param("userId") Long userId);
 
     @Query("SELECT c FROM ClaimRecord c WHERE c.status IN (0, 1) "
             + "AND (c.claimantId = :userId OR c.keeperId = :userId) "
