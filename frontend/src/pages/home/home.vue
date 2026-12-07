@@ -743,13 +743,15 @@ export default {
 
 /* ===== 顶栏 ===== */
 .topbar {
-  display: flex; align-items: center; justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
   height: 64px;
   padding: 0 40px;
   background: #ffffff;
   border-bottom: 1px solid #eaeef6;
 }
-.brand { display: flex; align-items: center; cursor: pointer; }
+.brand { justify-self: start; display: flex; align-items: center; cursor: pointer; }
 .brand-icon { font-size: 20px; margin-right: 8px; }
 .brand-name { font-size: 19px; font-weight: 700; color: #1f2430; letter-spacing: 1px; }
 .brand-tag {
@@ -761,9 +763,8 @@ export default {
   border: 1px solid #d8e6ff;
   border-radius: 4px;
 }
-.nav { display: flex; align-items: center; }
+.nav { justify-self: center; display: flex; align-items: center; gap: 22px; }
 .nav-link {
-  margin-left: 22px;
   font-size: 13px;
   color: #6b7280;
   cursor: pointer;
@@ -786,7 +787,7 @@ export default {
   background: #e5484d;
   border-radius: 9px;
 }
-.nav-auth { display: flex; align-items: center; margin-left: 20px; }
+.nav-auth { justify-self: end; display: flex; align-items: center; }
 .login-btn {
   height: 34px;
   padding: 0 18px;
@@ -1345,7 +1346,7 @@ export default {
 /* ===== 响应式 ===== */
 @media (max-width: 900px) {
   .topbar { padding: 0 18px; }
-  .nav-link { margin-left: 14px; }
+  .nav { gap: 14px; }
   .grid { grid-template-columns: repeat(2, 1fr); }
   .hero-title { font-size: 24px; }
 }
